@@ -43,17 +43,17 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "OCEAN Radar",
-        src: "/media/10_insights_ocean_radar.png",
+        src: "media/10_insights_ocean_radar.png",
         caption: "Custom SVG Big Five radar with facet bars and confidence indicators",
       },
       {
         label: "Dossier Header",
-        src: "/media/09_insights_hero_header.png",
+        src: "media/09_insights_hero_header.png",
         caption: "Archetype synthesis & 4-modality coverage header",
       },
       {
         label: "Core Spectrums",
-        src: "/media/09b_insights_core_spectrums.png",
+        src: "media/09b_insights_core_spectrums.png",
         caption: "Expandable spectrums with dated supporting & counter-evidence quotes",
       },
     ],
@@ -66,7 +66,7 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "Home Overview",
-        src: "/media/01_home_overview.png",
+        src: "media/01_home_overview.png",
         caption: "On This Day digest, 2-year Valence & Energy curve, and Active Open Loops",
       },
     ],
@@ -79,12 +79,12 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "The Mirrors",
-        src: "/media/14_insights_mirrors.png",
+        src: "media/14_insights_mirrors.png",
         caption: "Hard Truths (revealed) side-by-side with Unnoticed Strengths — ≥3 dated receipts each",
       },
       {
         label: "Cross-Source Delta",
-        src: "/media/11_insights_cross_source_delta.png",
+        src: "media/11_insights_cross_source_delta.png",
         caption: "Lived journals & therapy notes compared against books & reflections",
       },
     ],
@@ -97,7 +97,7 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "Entity Valence",
-        src: "/media/13_insights_entity_valence.png",
+        src: "media/13_insights_entity_valence.png",
         caption: "People & places ranked by surrounding sentiment, I-ratio, and 48h trailing shift",
       },
     ],
@@ -110,12 +110,12 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "Mexico Heatmap",
-        src: "/media/06_archive_search_mexico.png",
+        src: "media/06_archive_search_mexico.png",
         caption: "Search 'Mexico' illuminates Feb–Jun 2026 across the calendar heatmap & highlights",
       },
       {
         label: "Reader Drawer",
-        src: "/media/07_archive_entry_drawer.png",
+        src: "media/07_archive_entry_drawer.png",
         caption: "Full original entry slides open with extracted highlights & Keep / Mute actions",
       },
     ],
@@ -128,12 +128,12 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "Mixed Stream",
-        src: "/media/03_feed_mixed.png",
+        src: "media/03_feed_mixed.png",
         caption: "All 5 categories with inline dry-humor / sarcasm badge and telemetry pills",
       },
       {
         label: "Funny Filter",
-        src: "/media/04_feed_funny_sarcasm.png",
+        src: "media/04_feed_funny_sarcasm.png",
         caption: "Filtered to Funny — 70 dry-humor & self-aware moments resurfaced",
       },
     ],
@@ -146,7 +146,7 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "Bedrock Hybrid RAG",
-        src: "/media/17_ask_rag_chat.png",
+        src: "media/17_ask_rag_chat.png",
         caption: "Live Hybrid RAG synthesis with clickable #entry_id citations and Sources (8)",
       },
     ],
@@ -159,17 +159,17 @@ const TOUR_VIEWS: TourView[] = [
     shots: [
       {
         label: "Telemetry & Eras",
-        src: "/media/12_insights_telemetry_life_eras.png",
+        src: "media/12_insights_telemetry_life_eras.png",
         caption: "Zero-LLM linguistic baselines and frequency-normalized era shifts",
       },
       {
         label: "Actionable Playbook",
-        src: "/media/15_insights_playbook.png",
+        src: "media/15_insights_playbook.png",
         caption: "Operating manual, 14-day experiments & blind-spot prompts",
       },
       {
         label: "Archive Charts",
-        src: "/media/08_archive_charts_deep_dive.png",
+        src: "media/08_archive_charts_deep_dive.png",
         caption: "Per-person scatter charts & linguistic telemetry inside Archive",
       },
     ],
@@ -627,10 +627,10 @@ export default function App() {
           {/* Bento Preview Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
             {[
-              { label: "OCEAN Radar", src: "/media/10_insights_ocean_radar.png", tourIdx: 0, shotIdx: 0 },
-              { label: "Entity Valence", src: "/media/13_insights_entity_valence.png", tourIdx: 3, shotIdx: 0 },
-              { label: "Mexico Heatmap", src: "/media/06_archive_search_mexico.png", tourIdx: 4, shotIdx: 0 },
-              { label: "Hard Truths & Mirrors", src: "/media/14_insights_mirrors.png", tourIdx: 2, shotIdx: 0 },
+              { label: "OCEAN Radar", src: "media/10_insights_ocean_radar.png", tourIdx: 0, shotIdx: 0 },
+              { label: "Entity Valence", src: "media/13_insights_entity_valence.png", tourIdx: 3, shotIdx: 0 },
+              { label: "Mexico Heatmap", src: "media/06_archive_search_mexico.png", tourIdx: 4, shotIdx: 0 },
+              { label: "Hard Truths & Mirrors", src: "media/14_insights_mirrors.png", tourIdx: 2, shotIdx: 0 },
             ].map((card) => (
               <button
                 key={card.label}
