@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ entry.entry_date or entry.title or "Entry" }} · Personal Digest</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-muted: #f2efe9;
+      --text: #1f2328;
+      --text-muted: #59636e;
+      --border: #dfdbd2;
+      --badge-bg: #e7eef8;
+      --badge-text: #1d4ed8;
+      --mark-bg: #ffe58f;
+      --mark-border: #d48806;
+      --mark-text: #1f2328;
+      --keep-bg: #166534;
+      --keep-text: #ffffff;
+      --mute-bg: #f3f4f6;
+      --mute-text: #374151;
+      --mute-border: #d1d5db;
+      --accent: #2563eb;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111317;
+        --surface: #1a1e24;
+        --surface-muted: #222730;
+        --text: #e6e8ec;
+        --text-muted: #9aa4b2;
+        --border: #2c333f;
+        --badge-bg: #1e2c44;
+        --badge-text: #93c5fd;
+        --mark-bg: rgba(245, 158, 11, 0.22);
+        --mark-border: #f59e0b;
+        --mark-text: #fef3c7;
+        --keep-bg: #22c55e;
+        --keep-text: #052e16;
+        --mute-bg: #272d38;
+        --mute-text: #d1d5db;
+        --mute-border: #3c4454;
+        --accent: #60a5fa;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.25rem 1rem 8rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .source-pill {
+      display: inline-block;
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.45rem;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      word-break: break-word;
+    }
+
+    .entry-body {
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin: 0 0 2rem;
+    }
+
+    mark#active-highlight {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      border-bottom: 2px solid var(--mark-border);
+      border-radius: 3px;
+      padding: 0.05em 0.15em;
+    }
+
+    .feedback-bar {
+      position: sticky;
+      bottom: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      margin-top: 1.5rem;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.82rem;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .status-badge {
+      margin-left: auto;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .why {
+      margin: 0 0 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    button.action-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: opacity 0.15s ease;
+    }
+
+    button.action-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-keep {
+      background: var(--keep-bg);
+      color: var(--keep-text);
+    }
+
+    .btn-mute {
+      background: var(--mute-bg);
+      color: var(--mute-text);
+      border-color: var(--mute-border);
+    }
+
+    .siblings {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .siblings h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sibling-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .sibling-quote {
+      margin: 0 0 0.4rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .sibling-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="source-pill">{{ entry.source_type | capitalize }}</span>
+      <h1>{{ entry.entry_date or entry.title or "Untitled Entry" }}</h1>
+      <p class="subtitle">{{ entry.source_file }}</p>
+    </header>
+
+    <article class="entry-body">{{ content_before }}{% if content_highlighted %}<mark id="active-highlight">{{ content_highlighted }}</mark>{{ content_after }}{% endif %}</article>
+
+    {% if active_highlight %}
+    <section class="feedback-bar" aria-label="Highlight feedback">
+      <div class="meta-row">
+        <span class="chip">{{ active_highlight.category }}</span>
+        {% for tag in active_highlight.tags %}
+        <span class="chip">#{{ tag }}</span>
+        {% endfor %}
+        <span class="status-badge" id="feedback-status">{% if active_highlight.muted %}Muted{% elif active_highlight.boost_count > 0 %}Kept (boost: {{ active_highlight.boost_count }}){% else %}Score {{ active_highlight.score }}/5{% endif %}</span>
+      </div>
+      {% if active_highlight.why_notable %}
+      <p class="why">{{ active_highlight.why_notable }}</p>
+      {% endif %}
+      <div class="actions">
+        <button type="button" class="action-btn btn-keep" id="btn-keep" data-url="/feedback/{{ active_highlight.id }}/keep">Keep</button>
+        <button type="button" class="action-btn btn-mute" id="btn-mute" data-url="/feedback/{{ active_highlight.id }}/mute">Mute</button>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if other_highlights %}
+    <section class="siblings" aria-label="Other highlights in this entry">
+      <h2>Other Highlights</h2>
+      {% for h in other_highlights %}
+      <a class="sibling-card" href="/entry/{{ entry.id }}?highlight_id={{ h.id }}">
+        <p class="sibling-quote">{{ h.quote }}</p>
+        <div class="sibling-meta">
+          <span class="chip">{{ h.category }}</span>
+          {% for tag in h.tags %}
+          <span class="chip">#{{ tag }}</span>
+          {% endfor %}
+          {% if h.muted %}
+          <span class="chip">Muted</span>
+          {% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var mark = document.getElementById("active-highlight");
+      if (mark && typeof mark.scrollIntoView === "function") {
+        mark.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      var statusEl = document.getElementById("feedback-status");
+      var keepBtn = document.getElementById("btn-keep");
+      var muteBtn = document.getElementById("btn-mute");
+
+      function sendFeedback(btn) {
+        if (!btn) return;
+        var url = btn.getAttribute("data-url");
+        if (keepBtn) keepBtn.disabled = true;
+        if (muteBtn) muteBtn.disabled = true;
+
+        fetch(url, { method: "POST" })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error("Request failed");
+            return resp.json();
+          })
+          .then(function (data) {
+            if (statusEl) {
+              if (data.action === "kept") {
+                statusEl.textContent = "Kept (boost: " + data.boost_count + ")";
+              } else if (data.action === "muted") {
+                statusEl.textContent = "Muted";
+              }
+            }
+          })
+          .catch(function () {
+            if (statusEl) statusEl.textContent = "Update failed";
+          })
+          .finally(function () {
+            if (keepBtn) keepBtn.disabled = false;
+            if (muteBtn) muteBtn.disabled = false;
+          });
+      }
+
+      if (keepBtn) {
+        keepBtn.addEventListener("click", function () { sendFeedback(keepBtn); });
+      }
+      if (muteBtn) {
+        muteBtn.addEventListener("click", function () { sendFeedback(muteBtn); });
+      }
+    });
+  </script>
+</body>
+</html>

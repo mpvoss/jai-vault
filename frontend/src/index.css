@@ -1,0 +1,27 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #F4F2EC 0%, #EEF4F8 52%, #F5F3EE 100%);
+  background-attachment: fixed;
+  color: #1C1917;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #D6D3CD;
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+}

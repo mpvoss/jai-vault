@@ -1,0 +1,14 @@
+# Install:
+#   cp deploy/* ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now feedback-api.service personal-digest.timer
+
+[Unit]
+Description=JAI Vault Daily Notification Runner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Adjust if your checkout lives somewhere other than ~/jai-vault (or set PD_PROJECT_ROOT in .env).
+WorkingDirectory=%h/jai-vault
+EnvironmentFile=-%h/jai-vault/.env
+ExecStart=/usr/bin/env uv run pd-digest

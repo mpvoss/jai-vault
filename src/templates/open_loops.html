@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Loops & Prediction Ledger · Personal Digest</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-muted: #f2efe9;
+      --text: #1f2328;
+      --text-muted: #59636e;
+      --border: #dfdbd2;
+      --accent: #2563eb;
+      --badge-bg: #e7eef8;
+      --badge-text: #1d4ed8;
+      --btn-bg: #f3f4f6;
+      --btn-text: #374151;
+      --btn-border: #d1d5db;
+      --btn-active-bg: #166534;
+      --btn-active-text: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111317;
+        --surface: #1a1e24;
+        --surface-muted: #222730;
+        --text: #e6e8ec;
+        --text-muted: #9aa4b2;
+        --border: #2c333f;
+        --accent: #60a5fa;
+        --badge-bg: #1e2c44;
+        --badge-text: #93c5fd;
+        --btn-bg: #272d38;
+        --btn-text: #d1d5db;
+        --btn-border: #3c4454;
+        --btn-active-bg: #22c55e;
+        --btn-active-text: #052e16;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.25rem 1rem 6rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.45rem;
+    }
+
+    .stats-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-link {
+      text-decoration: none;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    .filter-link.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .loop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .loop-quote {
+      font-family: Georgia, Cambria, serif;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin: 0 0 0.8rem;
+    }
+
+    .outcome-current {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+
+    button.outcome-btn {
+      min-height: 38px;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border-radius: 8px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button.outcome-btn.active {
+      background: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      border-color: var(--btn-active-bg);
+    }
+
+    .notes-input {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 3rem 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Open Loop &amp; Prediction Ledger</h1>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+        Surfacing worries and predictions past 90 days to test against reality.
+      </p>
+    </header>
+
+    <section class="stats-banner" aria-label="Calibration Statistics">
+      <div class="stat-item">
+        <span class="stat-num">{{ stats.unresolved_matured_count }}</span>
+        <span class="stat-label">Pending (&ge;90d)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">{{ stats.by_outcome.never_happened }}</span>
+        <span class="stat-label">Never Happened</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">{{ stats.by_outcome.aged_well }}</span>
+        <span class="stat-label">Aged Well</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">{{ stats.by_outcome.resolved_differently }}</span>
+        <span class="stat-label">Resolved Differently</span>
+      </div>
+    </section>
+
+    <div class="filters">
+      <a class="filter-link {% if current_status == 'unresolved' %}active{% endif %}" href="/loops?status=unresolved&min_age_days={{ min_age_days }}">Unresolved</a>
+      <a class="filter-link {% if current_status == 'resolved' %}active{% endif %}" href="/loops?status=resolved&min_age_days={{ min_age_days }}">Resolved</a>
+      <a class="filter-link {% if current_status == 'all' %}active{% endif %}" href="/loops?status=all&min_age_days={{ min_age_days }}">All</a>
+    </div>
+
+    {% if loops %}
+      {% for item in loops %}
+      <article class="loop-card" id="loop-card-{{ item.highlight_id }}">
+        <div class="card-meta">
+          <span>{{ item.entry_date or "Undated" }}</span>
+          {% if item.age_days %}
+          <span>&bull; {{ item.age_days }} days ago</span>
+          {% endif %}
+          <span>&bull; <a href="/entry/{{ item.entry_id }}?highlight_id={{ item.highlight_id }}">View Context</a></span>
+        </div>
+
+        <p class="loop-quote">{{ item.quote }}</p>
+
+        <div class="outcome-current" id="status-badge-{{ item.highlight_id }}">
+          Status: {{ item.outcome_status or "unresolved" }}
+        </div>
+
+        <div class="btn-group" data-hid="{{ item.highlight_id }}">
+          <button type="button" class="outcome-btn {% if item.outcome_status == 'never_happened' %}active{% endif %}" data-val="never_happened">Never Happened</button>
+          <button type="button" class="outcome-btn {% if item.outcome_status == 'aged_well' %}active{% endif %}" data-val="aged_well">Aged Well</button>
+          <button type="button" class="outcome-btn {% if item.outcome_status == 'resolved_differently' %}active{% endif %}" data-val="resolved_differently">Resolved Differently</button>
+          <button type="button" class="outcome-btn {% if item.outcome_status == 'still_open' %}active{% endif %}" data-val="still_open">Still Open</button>
+          <button type="button" class="outcome-btn {% if item.outcome_status == 'dismissed' %}active{% endif %}" data-val="dismissed">Dismissed</button>
+        </div>
+
+        <input
+          type="text"
+          class="notes-input"
+          id="notes-{{ item.highlight_id }}"
+          placeholder="Outcome notes (optional; press enter to save)..."
+          value="{{ item.outcome_notes or '' }}"
+          data-hid="{{ item.highlight_id }}"
+        >
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <p>No open loops found for this filter.</p>
+      </div>
+    {% endif %}
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      function sendResolution(hid, outcome, notes) {
+        var badge = document.getElementById("status-badge-" + hid);
+        fetch("/loops/" + hid + "/resolve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            outcome_status: outcome,
+            outcome_notes: notes || null
+          })
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP error " + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          if (badge) badge.textContent = "Status: " + data.outcome_status;
+        })
+        .catch(function () {
+          if (badge) badge.textContent = "Status: update failed";
+        });
+      }
+
+      document.querySelectorAll("button.outcome-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var group = btn.closest(".btn-group");
+          var hid = group.getAttribute("data-hid");
+          var val = btn.getAttribute("data-val");
+          var notesInput = document.getElementById("notes-" + hid);
+          var notes = notesInput ? notesInput.value : null;
+
+          group.querySelectorAll("button.outcome-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          sendResolution(hid, val, notes);
+        });
+      });
+
+      document.querySelectorAll("input.notes-input").forEach(function (inp) {
+        inp.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            var hid = inp.getAttribute("data-hid");
+            var group = document.querySelector('.btn-group[data-hid="' + hid + '"]');
+            var activeBtn = group ? group.querySelector("button.outcome-btn.active") : null;
+            if (activeBtn) {
+              var val = activeBtn.getAttribute("data-val");
+              sendResolution(hid, val, inp.value);
+            }
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

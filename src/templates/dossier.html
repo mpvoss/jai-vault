@@ -1,0 +1,2407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ dossier.header.title }}</title>
+  <style>
+    :root {
+      --bg-canvas: #FAFAF9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F2EE;
+      --border-hairline: #E5E3DC;
+      --border-strong: #C8C4B8;
+      --ink-primary: #191918;
+      --ink-secondary: #4A4945;
+      --ink-muted: #78756E;
+
+      --accent-primary: #0B4A77;
+      --accent-primary-soft: #E6EFF6;
+      --accent-range-fill: rgba(11, 74, 119, 0.15);
+      --accent-range-stroke: #5D87A8;
+
+      --accent-counter: #8C5A2B;
+      --accent-counter-soft: #FBF5EE;
+
+      --src-journal: #0B4A77;
+      --src-therapy: #5E4B8B;
+      --src-reflection: #236B62;
+      --src-book: #9A5B25;
+
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.58;
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.012em;
+    }
+
+    /* Sticky Editorial Chapter Bar */
+    .chapter-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 250, 249, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .chapter-nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.55rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 0.32rem 0.6rem;
+      border-radius: 6px;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .nav-link .num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent-primary);
+      margin-right: 0.25rem;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-current {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .control-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      padding: 0.36rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .control-btn:hover,
+    .control-btn[aria-pressed="true"] {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.5rem 1.75rem 6rem;
+    }
+
+    /* Masthead */
+    .dossier-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: 10px;
+      padding: 2.25rem 2.4rem 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .eyebrow {
+      font-size: 0.71rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .dossier-header h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 2.35rem);
+      line-height: 1.14;
+      color: var(--ink-primary);
+    }
+
+    .header-subtitle {
+      margin: 0.45rem 0 0;
+      color: var(--ink-secondary);
+      font-size: 0.98rem;
+    }
+
+    .confidence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.36rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent-primary);
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      white-space: nowrap;
+    }
+
+    .header-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, auto) minmax(240px, 1fr);
+      gap: 1.75rem;
+      margin: 1.35rem 0 1.25rem;
+      padding: 1.15rem 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-value {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .source-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      margin-top: 0.65rem;
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-pct {
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+    }
+
+    .shape-swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+    }
+
+    .shape-journal { border-radius: 50%; background: var(--src-journal); }
+    .shape-therapy { background: var(--src-therapy); transform: rotate(45deg); width: 8px; height: 8px; }
+    .shape-reflection { border-radius: 2px; background: var(--src-reflection); }
+    .shape-book {
+      width: 0;
+      height: 0;
+      background: transparent;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 9px solid var(--src-book);
+    }
+
+    .executive-thesis {
+      margin: 1.45rem 0 0;
+      padding: 1.15rem 1.4rem;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: 0 8px 8px 0;
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      line-height: 1.66;
+      color: var(--ink-primary);
+    }
+
+    .methodology-note {
+      margin: 0.9rem 0 0;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* Psychological Profile Summary Card */
+    .profile-summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 2rem 2.3rem 1.75rem;
+      margin-bottom: 3rem;
+      scroll-margin-top: 3.75rem;
+    }
+
+    .profile-summary-headline {
+      margin: 0.25rem 0 1.05rem;
+      font-size: clamp(1.38rem, 2.3vw, 1.76rem);
+      line-height: 1.24;
+      color: var(--ink-primary);
+    }
+
+    .profile-archetypes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .archetype-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      background: var(--bg-canvas);
+    }
+
+    .archetype-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.32rem;
+    }
+
+    .archetype-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.68rem;
+      border-radius: 999px;
+    }
+
+    .archetype-pill.fit-primary {
+      background: #E0F2FE;
+      color: var(--accent-primary);
+    }
+
+    .archetype-pill.fit-secondary {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .archetype-fit-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+    }
+
+    .archetype-basis {
+      margin: 0;
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+    }
+
+    .profile-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .profile-paragraph {
+      margin: 0;
+      font-size: 0.97rem;
+      line-height: 1.68;
+      color: var(--ink-primary);
+    }
+
+    .profile-evidence-footer {
+      margin-top: 1.25rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* Chapters */
+    section.chapter {
+      margin-top: 3.5rem;
+      scroll-margin-top: 3.75rem;
+    }
+
+    .chapter-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .chapter-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .chapter-sub {
+      margin-left: auto;
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+    }
+
+    .subchapter-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.85rem 0 0.75rem;
+    }
+
+    .subchapter-label h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--ink-primary);
+    }
+
+    .subchapter-label span {
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+    }
+
+    .dossier-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 1.6rem 1.85rem;
+    }
+
+    /* Interactive Evidence Triggers */
+    .evidence-trigger {
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .evidence-trigger:hover,
+    .evidence-trigger:focus-visible {
+      border-color: var(--accent-primary);
+      outline: none;
+    }
+
+    .evidence-trigger:focus-visible {
+      box-shadow: 0 0 0 2px var(--accent-primary-soft);
+    }
+
+    .evidence-trigger.is-active {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .cite-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      white-space: nowrap;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .evidence-trigger:hover .cite-pill,
+    .evidence-trigger:focus-visible .cite-pill,
+    .evidence-trigger.is-active .cite-pill {
+      color: var(--accent-primary);
+      background: #D6E6F3;
+    }
+
+    /* Section 01: Core Spectrums */
+    .spectrum-scale-guide {
+      padding: 0 1.45rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .spectrum-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .spectrum-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 1.15rem 1.45rem 1.05rem;
+    }
+
+    .spectrum-labels {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .spectrum-pole-right {
+      text-align: right;
+    }
+
+    .spectrum-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .stability-chip {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.16rem 0.58rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .stability-state_dependent {
+      background: var(--accent-counter-soft);
+      color: var(--accent-counter);
+    }
+
+    .swing-meta {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .spectrum-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-top: 0.3rem;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Section 02: Big Five (OCEAN) */
+    .ocean-grid {
+      display: grid;
+      grid-template-columns: 345px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .ocean-radar-wrap {
+      position: sticky;
+      top: 4.5rem;
+      text-align: center;
+      padding: 0.5rem 0;
+    }
+
+    .radar-legend {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 0.5rem;
+      line-height: 1.45;
+    }
+
+    .ocean-traits {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .ocean-trait-block {
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      background: var(--bg-card);
+    }
+
+    .ocean-trait-main {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 0.45rem 0.55rem 0.55rem;
+      margin: -0.45rem -0.55rem 0.55rem;
+    }
+
+    .ocean-trait-head {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .trait-code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      padding: 0.12rem 0.44rem;
+      border-radius: 4px;
+    }
+
+    .trait-name {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    .conf-dots {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--accent-primary);
+      white-space: nowrap;
+    }
+
+    .trait-score {
+      margin-left: auto;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--accent-primary);
+    }
+
+    .ocean-trait-summary {
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+      margin: 0.4rem 0 0;
+    }
+
+    .facet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .facet-cell {
+      padding: 0.48rem 0.6rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      background: var(--bg-canvas);
+    }
+
+    .facet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+      margin-bottom: 0.28rem;
+      gap: 0.35rem;
+    }
+
+    .facet-meta {
+      font-size: 0.65rem;
+      color: var(--ink-muted);
+      margin-top: 0.25rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Section 03: Cross-Source Delta Dumbbells */
+    .dumbbell-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .dumbbell-axis-wrap {
+      padding: 0 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .dumbbell-row {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      margin-bottom: 0.8rem;
+      background: var(--bg-card);
+    }
+
+    .dumbbell-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .dumbbell-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .dumbbell-title {
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+
+    .dumbbell-scores-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin: 0.2rem 0 0.35rem;
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+    }
+
+    .dumbbell-summary {
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    /* Section 04: Behavioral Telemetry Strip */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .telemetry-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .telemetry-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 0.22rem;
+    }
+
+    .telemetry-kpi {
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .telemetry-delta {
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      margin: 0.12rem 0 0.5rem;
+    }
+
+    .telemetry-span {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+      margin-top: 0.18rem;
+    }
+
+    .telemetry-notes {
+      margin: 0.5rem 0 0;
+      padding: 0.4rem 0 0;
+      border-top: 1px dashed var(--border-hairline);
+      list-style: none;
+      font-size: 0.68rem;
+      color: var(--accent-counter);
+    }
+
+    /* Section 05: Actionable Playbook */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .manual-col h4 {
+      margin: 0 0 0.8rem;
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      color: var(--accent-primary);
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .manual-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 0.8rem 0.9rem;
+      margin-bottom: 0.65rem;
+      background: var(--bg-canvas);
+    }
+
+    .manual-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .manual-item-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .manual-item-detail {
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.45rem;
+    }
+
+    .experiment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .experiment-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 1.25rem 1.45rem;
+    }
+
+    .exp-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .exp-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .exp-title {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .exp-pill {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.16rem 0.58rem;
+      border-radius: 999px;
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .exp-flow {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.18fr 0.95fr;
+      gap: 0.75rem;
+    }
+
+    .exp-step {
+      border: 1px solid var(--border-hairline);
+      border-top: 2.5px solid var(--border-strong);
+      padding: 0.65rem 0.75rem 0.6rem;
+      border-radius: 0 0 7px 7px;
+      background: var(--bg-canvas);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .exp-step-action {
+      border-top-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: var(--ink-primary);
+    }
+
+    .exp-step-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .exp-step-action .exp-step-label {
+      color: var(--accent-primary);
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.95rem;
+    }
+
+    .prompt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 1.2rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prompt-theme {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent-counter);
+      margin-bottom: 0.3rem;
+    }
+
+    .prompt-signal {
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+      margin: 0 0 0.65rem;
+    }
+
+    .prompt-question {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.55;
+      margin: 0 0 0.75rem;
+      color: var(--ink-primary);
+      flex: 1;
+    }
+
+    .prompt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border-hairline);
+    }
+
+    /* Slide-Over Evidence Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 25, 24, 0.26);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    aside#evidence-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 100vw);
+      background: var(--bg-card);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -14px 0 40px rgba(25, 25, 24, 0.13);
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+
+    aside#evidence-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1.15rem 1.35rem 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .drawer-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .drawer-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .drawer-step-btn,
+    .drawer-close {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      height: 28px;
+      padding: 0 0.55rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .drawer-close {
+      width: 28px;
+      padding: 0;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .drawer-step-btn:hover,
+    .drawer-close:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .drawer-pos {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin-left: 0.25rem;
+    }
+
+    .drawer-body {
+      padding: 1.15rem 1.35rem 2.25rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .balance-meter {
+      display: flex;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+      margin: 0.85rem 0 0.35rem;
+    }
+
+    .balance-sup {
+      background: var(--accent-primary);
+    }
+
+    .balance-ctr {
+      background: var(--accent-counter);
+    }
+
+    .balance-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .drawer-section-title {
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 1.2rem 0 0.55rem;
+    }
+
+    .quote-card {
+      border-left: 3px solid var(--accent-primary);
+      background: var(--bg-canvas);
+      border-radius: 0 7px 7px 0;
+      padding: 0.78rem 0.92rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.86rem;
+    }
+
+    .quote-card.counter {
+      border-left-color: var(--accent-counter);
+      background: var(--accent-counter-soft);
+    }
+
+    .quote-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .quote-modality {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.08rem 0.4rem;
+      border-radius: 4px;
+      background: rgba(11, 74, 119, 0.09);
+      color: var(--accent-primary);
+    }
+
+    .mod-therapy { background: rgba(94, 75, 139, 0.11); color: var(--src-therapy); }
+    .mod-reflection { background: rgba(35, 107, 98, 0.11); color: var(--src-reflection); }
+    .mod-book { background: rgba(154, 91, 37, 0.12); color: var(--src-book); }
+
+    .entry-cite {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent-primary);
+      text-decoration: none;
+    }
+
+    a.entry-cite:hover {
+      text-decoration: underline;
+    }
+
+    .quote-text {
+      font-family: var(--font-serif);
+      line-height: 1.56;
+      margin: 0 0 0.32rem;
+      color: var(--ink-primary);
+    }
+
+    .quote-note {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .empty-counter {
+      font-size: 0.79rem;
+      font-style: italic;
+      color: var(--ink-muted);
+      padding: 0.65rem 0.85rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+    }
+
+    /* Printable Appendix */
+    #print-evidence-appendix {
+      display: none;
+      margin-top: 3.5rem;
+    }
+
+    #print-evidence-appendix.is-visible {
+      display: block;
+    }
+
+    .appendix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    .appendix-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      aside#evidence-drawer,
+      .drawer-backdrop,
+      .evidence-trigger {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .header-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ocean-grid {
+        grid-template-columns: 1fr;
+      }
+      .ocean-radar-wrap {
+        position: static;
+        max-width: 380px;
+        margin: 0 auto;
+      }
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .manual-grid,
+      .exp-flow,
+      .prompt-grid,
+      .appendix-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .chapter-nav-inner {
+        padding: 0.5rem 1rem;
+      }
+      main {
+        padding: 1.5rem 1rem 4rem;
+      }
+      .dossier-header {
+        padding: 1.5rem 1.25rem;
+      }
+      .spectrum-labels {
+        grid-template-columns: 1fr 1fr;
+      }
+      .spectrum-badges {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+      .telemetry-grid,
+      .facet-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      aside#evidence-drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        width: 100vw;
+        max-height: 84vh;
+        border-left: none;
+        border-top: 1px solid var(--border-strong);
+        border-radius: 14px 14px 0 0;
+        transform: translateY(100%);
+      }
+      aside#evidence-drawer.open {
+        transform: translateY(0);
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 13mm 11mm;
+      }
+      body {
+        background: #FFFFFF;
+        font-size: 10pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      main {
+        max-width: none;
+        padding: 0;
+      }
+      .no-print,
+      .chapter-nav,
+      #evidence-drawer,
+      .drawer-backdrop,
+      .cite-pill {
+        display: none !important;
+      }
+      section.chapter {
+        margin-top: 2rem;
+      }
+      .chapter-header,
+      .subchapter-label {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .dossier-card,
+      .dossier-header,
+      .profile-summary-card,
+      .spectrum-row,
+      .ocean-trait-block,
+      .dumbbell-row,
+      .telemetry-card,
+      .experiment-card,
+      .prompt-card,
+      .appendix-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .ocean-grid {
+        grid-template-columns: 280px minmax(0, 1fr);
+      }
+      .ocean-radar-wrap {
+        position: static;
+      }
+      .telemetry-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .manual-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .exp-flow {
+        grid-template-columns: 1fr 1fr 1.15fr 0.95fr;
+      }
+      .prompt-grid,
+      .appendix-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Mirrors, Temporal Eras, Recurring Loops & Entity Valence */
+    .mirrors-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+    .mirror-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+    }
+    .mirror-card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.45rem;
+    }
+    .mirror-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      margin: 0;
+    }
+    .mirror-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+    }
+    .mirror-pill.hard {
+      background: #FBECE9;
+      color: #9F4A3C;
+    }
+    .mirror-pill.strength {
+      background: #EAF4EE;
+      color: #2F6F4E;
+    }
+    .mirror-summary {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.85rem;
+    }
+    .mirror-toggle > summary {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #D9B6AF;
+      background: #FBF4F2;
+      color: #9F4A3C;
+      font-size: 0.82rem;
+      font-weight: 600;
+      list-style: none;
+      margin-bottom: 0.75rem;
+    }
+    .mirror-toggle > summary::-webkit-details-marker {
+      display: none;
+    }
+    .mirror-item {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 0.85rem;
+      margin-top: 0.85rem;
+    }
+    .mirror-item-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .mirror-item-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .mirror-item-body {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.5rem;
+    }
+    .mirror-receipts > summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 0.4rem;
+    }
+    .mirror-receipt-list {
+      margin: 0.4rem 0 0;
+      padding-left: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .mirror-receipt {
+      border-left: 2px solid var(--border-strong);
+      padding: 0.25rem 0 0.25rem 0.7rem;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+    .mirror-receipt-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.15rem;
+    }
+    .mirror-counter {
+      margin-top: 0.45rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+    .era-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .era-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .era-meta {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+    .entity-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+    .entity-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .entity-table th,
+    .entity-table td {
+      text-align: left;
+      padding: 0.35rem 0.4rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .entity-table th {
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .disclaimer-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--border-strong);
+      padding: 0.45rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+      margin: 0.5rem 0 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="chapter-nav no-print" aria-label="Dossier sections">
+    <div class="chapter-nav-inner">
+      <div class="nav-links">
+        {% if dossier.profile_summary %}
+        <a class="nav-link" href="#profile-summary"><span class="num">00</span>Profile</a>
+        {% endif %}
+        <a class="nav-link" href="#chapter-01"><span class="num">01</span>Spectrums</a>
+        <a class="nav-link" href="#chapter-02"><span class="num">02</span>Big Five</a>
+        <a class="nav-link" href="#chapter-03"><span class="num">03</span>Cross-Source</a>
+        <a class="nav-link" href="#chapter-04"><span class="num">04</span>Telemetry</a>
+        {% if dossier.mirrors %}
+        <a class="nav-link" href="#chapter-mirrors"><span class="num">M</span>Mirrors</a>
+        {% endif %}
+        <a class="nav-link" href="#chapter-05"><span class="num">05</span>Playbook</a>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="control-btn" id="toggle-appendix-btn" aria-pressed="false">
+          Include Evidence Appendix for PDF Print
+        </button>
+        <button type="button" class="control-btn" id="print-dossier-btn">
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    {% set total_source_count = dossier.header.source_breakdown.values() | sum %}
+    <header class="dossier-header">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">Multi-Modality Archive Synthesis &middot; {{ dossier.header.generated_at }}</div>
+          <h1>{{ dossier.header.title }}</h1>
+          {% if dossier.header.subtitle %}
+          <p class="header-subtitle">{{ dossier.header.subtitle }}</p>
+          {% endif %}
+        </div>
+        <span class="confidence-pill">{{ confidence_labels[dossier.header.overall_confidence] }}</span>
+      </div>
+
+      <div class="header-metrics">
+        <div>
+          <span class="metric-label">Archive Span</span>
+          <span class="metric-value">{{ dossier.header.date_span_start }} &rarr; {{ dossier.header.date_span_end }}</span>
+        </div>
+        <div>
+          <span class="metric-label">Entries Analyzed</span>
+          <span class="metric-value">{{ "{:,}".format(dossier.header.total_entries) }}</span>
+        </div>
+        <div>
+          <span class="metric-label">Word Corpus</span>
+          <span class="metric-value">{{ "{:,}".format(dossier.header.total_words) }}</span>
+        </div>
+        <div>
+          <span class="metric-label">Confidence Basis</span>
+          <span style="font-size: 0.82rem; color: var(--ink-secondary);">{{ dossier.header.confidence_rationale }}</span>
+        </div>
+      </div>
+
+      {{ source_bar_svg }}
+      <div class="source-legend">
+        {% for src in source_order %}
+        {% set cnt = dossier.header.source_breakdown.get(src, 0) %}
+        {% set pct = ((cnt / total_source_count) * 100) if total_source_count > 0 else 0 %}
+        <span class="legend-item">
+          <span class="shape-swatch shape-{{ src }}" aria-hidden="true"></span>
+          <span>{{ source_labels[src] }} <strong>{{ "{:,}".format(cnt) }}</strong> <span class="legend-pct">({{ "%.0f" | format(pct) }}%)</span></span>
+        </span>
+        {% endfor %}
+      </div>
+
+      <p class="executive-thesis">{{ dossier.executive_thesis }}</p>
+      <p class="methodology-note">{{ dossier.header.methodology_note }}</p>
+    </header>
+
+    {% if dossier.profile_summary %}
+    <section class="profile-summary-card" id="profile-summary" aria-labelledby="sec-profile-summary">
+      <div class="eyebrow">Psychological Profile &amp; Archetype Synthesis</div>
+      <h2 class="profile-summary-headline" id="sec-profile-summary">{{ dossier.profile_summary.headline }}</h2>
+
+      {% if dossier.profile_summary.archetypes %}
+      <div class="profile-archetypes">
+        {% for arch in dossier.profile_summary.archetypes %}
+        <div class="archetype-item">
+          <div class="archetype-head">
+            <span class="archetype-pill fit-{{ arch.fit }}">{{ arch.label }}</span>
+            <span class="archetype-fit-tag">{{ arch.fit }}</span>
+          </div>
+          <p class="archetype-basis">{{ arch.basis }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="profile-paragraphs">
+        {% for para in dossier.profile_summary.paragraphs %}
+        <p class="profile-paragraph">{{ para }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="profile-evidence-footer">
+        <span>Entries analyzed: <strong>{{ "{:,}".format(dossier.profile_summary.evidence_basis.entries_analyzed) }}</strong></span>
+        <span>Date span: <strong>{{ dossier.profile_summary.evidence_basis.date_span }}</strong></span>
+        <span>Confidence: <strong>{{ confidence_labels[dossier.profile_summary.evidence_basis.confidence] }}</strong></span>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="chapter" id="chapter-01" aria-labelledby="sec-spectrums">
+      <div class="chapter-header">
+        <span class="chapter-num">01</span>
+        <h2 id="sec-spectrums">Core Spectrums</h2>
+        <span class="chapter-sub">Solid dot = mean &middot; Shaded band = historical range &middot; Open diamond = recent 12m</span>
+      </div>
+      <div class="spectrum-scale-guide">
+        {{ spectrum_axis_svg }}
+      </div>
+      <div class="spectrum-list">
+        {% for item in dossier.core_spectrums %}
+        {% set swing = (item.max_score - item.min_score) | round | int %}
+        {% set sup_n = item.evidence.supporting_quotes | length %}
+        {% set ctr_n = item.evidence.counter_evidence_quotes | length %}
+        <div class="spectrum-row evidence-trigger"
+             data-evidence-id="{{ item.evidence.evidence_id }}"
+             tabindex="0"
+             role="button"
+             aria-controls="evidence-drawer"
+             aria-expanded="false">
+          <div class="spectrum-labels">
+            <span>{{ item.left_pole }}</span>
+            <span class="spectrum-badges">
+              <span class="stability-chip stability-{{ item.stability_label }}">{{ stability_labels[item.stability_label] }}</span>
+              <span class="swing-meta">{{ swing }} pt range{% if item.recent_score is not none %} &middot; 12m {{ item.recent_score | round | int }}{% endif %}</span>
+            </span>
+            <span class="spectrum-pole-right">{{ item.right_pole }}</span>
+          </div>
+          {{ spectrum_svgs[item.id] }}
+          <div class="spectrum-caption">
+            <span>{{ item.interpretation }}</span>
+            <span class="cite-pill">{{ sup_n }}+ / {{ ctr_n }}&minus; quotes &#8599;</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="chapter" id="chapter-02" aria-labelledby="sec-ocean">
+      <div class="chapter-header">
+        <span class="chapter-num">02</span>
+        <h2 id="sec-ocean">Big Five (OCEAN) Profile</h2>
+        <span class="chapter-sub">Domain scores (0–100) with facet breakdowns &amp; confidence meters</span>
+      </div>
+      <div class="dossier-card ocean-grid">
+        <div class="ocean-radar-wrap">
+          {{ ocean_radar_svg }}
+          <div class="radar-legend">Solid polygon shows longitudinal mean; dashed envelope marks historical peak state.</div>
+        </div>
+        <div class="ocean-traits">
+          {% for trait in dossier.ocean_profile %}
+          {% set dots = confidence_dots[trait.confidence] %}
+          <div class="ocean-trait-block">
+            <div class="ocean-trait-main evidence-trigger"
+                 data-evidence-id="{{ trait.evidence.evidence_id }}"
+                 tabindex="0"
+                 role="button"
+                 aria-controls="evidence-drawer"
+                 aria-expanded="false">
+              <div class="ocean-trait-head">
+                <span class="trait-code">{{ trait.code }}</span>
+                <span class="trait-name">{{ trait.name }}</span>
+                <span class="conf-dots" title="{{ confidence_labels[trait.confidence] }}">{{ "●" * dots }}{{ "○" * (3 - dots) }}</span>
+                <span class="trait-score">{{ trait.score | round | int }}</span>
+              </div>
+              {{ ocean_bar_svgs[trait.code] }}
+              <p class="ocean-trait-summary">{{ trait.summary }}</p>
+            </div>
+            <div class="facet-grid">
+              {% for facet in trait.facets %}
+              {% set fdots = confidence_dots[facet.confidence] %}
+              <div class="facet-cell evidence-trigger"
+                   data-evidence-id="{{ facet.evidence.evidence_id }}"
+                   tabindex="0"
+                   role="button"
+                   aria-controls="evidence-drawer"
+                   aria-expanded="false">
+                <div class="facet-head">
+                  <span>{{ facet.name }}</span>
+                  <strong>{{ facet.score | round | int }}</strong>
+                </div>
+                {{ facet_bar_svgs[facet.id] }}
+                <div class="facet-meta">
+                  <span>{{ "●" * fdots }}{{ "○" * (3 - fdots) }} {{ facet.confidence }}</span>
+                  <span>&#8599;</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="chapter-03" aria-labelledby="sec-deltas">
+      <div class="chapter-header">
+        <span class="chapter-num">03</span>
+        <h2 id="sec-deltas">Cross-Source Delta</h2>
+        <span class="chapter-sub">Divergence between stated ideals and lived daily patterns</span>
+      </div>
+      <div class="dossier-card">
+        <div class="dumbbell-toolbar">
+          <div class="source-legend" style="margin: 0;">
+            {% for src in source_order %}
+            <span class="legend-item">
+              <span class="shape-swatch shape-{{ src }}" aria-hidden="true"></span>
+              <span>{{ source_labels[src] }}</span>
+            </span>
+            {% endfor %}
+          </div>
+          <span style="font-size: 0.75rem; color: var(--ink-muted);">Gaps &ge; 25 pts highlighted as active growth edges</span>
+        </div>
+        <div class="dumbbell-axis-wrap">
+          {{ dumbbell_axis_svg }}
+        </div>
+        {% for item in dossier.cross_source_deltas %}
+        {% set sup_n = item.evidence.supporting_quotes | length %}
+        {% set ctr_n = item.evidence.counter_evidence_quotes | length %}
+        <div class="dumbbell-row evidence-trigger"
+             data-evidence-id="{{ item.evidence.evidence_id }}"
+             tabindex="0"
+             role="button"
+             aria-controls="evidence-drawer"
+             aria-expanded="false">
+          <div class="dumbbell-head">
+            <span class="dumbbell-title">{{ item.dimension }}</span>
+            <span class="cite-pill">{{ sup_n }}+ / {{ ctr_n }}&minus; quotes &#8599;</span>
+          </div>
+          {{ dumbbell_svgs[item.id] }}
+          <div class="dumbbell-scores-inline">
+            {% for src in source_order %}
+            {% if src in item.scores_by_source %}
+            <span class="legend-item">
+              <span class="shape-swatch shape-{{ src }}" aria-hidden="true"></span>
+              <span>{{ source_labels[src] }} <strong>{{ item.scores_by_source[src] | round | int }}</strong></span>
+            </span>
+            {% endif %}
+            {% endfor %}
+          </div>
+          <p class="dumbbell-summary">{{ item.tension_summary }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="chapter" id="chapter-04" aria-labelledby="sec-telemetry">
+      <div class="chapter-header">
+        <span class="chapter-num">04</span>
+        <h2 id="sec-telemetry">Behavioral Telemetry Strip</h2>
+        <span class="chapter-sub">Five deterministic zero-LLM longitudinal signals (dashed rule = baseline mean)</span>
+      </div>
+      <div class="telemetry-grid">
+        {% for series in dossier.telemetry_strip %}
+        <div class="telemetry-card evidence-trigger"
+             data-evidence-id="{{ series.evidence.evidence_id }}"
+             tabindex="0"
+             role="button"
+             aria-controls="evidence-drawer"
+             aria-expanded="false">
+          <div class="telemetry-label">{{ series.label }}</div>
+          <div class="telemetry-kpi">{{ series.current_display }}</div>
+          <div class="telemetry-delta">{{ series.delta_label }}</div>
+          {{ sparkline_svgs[series.id] }}
+          {% if series.points %}
+          <div class="telemetry-span">
+            <span>{{ series.points[0].period }}</span>
+            <span>{{ series.points[-1].period }}</span>
+          </div>
+          {% endif %}
+          {% if series.annotations %}
+          <ul class="telemetry-notes">
+            {% for ann in series.annotations[:2] %}
+            <li>{{ ann.period }}: {{ ann.label }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if dossier.temporal_evolution %}
+      <div class="subchapter-label" style="margin-top: 1.5rem;">
+        <h3>4.2 Temporal Evolution (Normalized by Frequency)</h3>
+        <span>Earliest vs. middle vs. latest archive eras</span>
+      </div>
+      <div class="era-grid">
+        {% for era in dossier.temporal_evolution %}
+        <div class="era-card">
+          <div style="font-weight: 600; font-size: 0.92rem;">{{ era.era }}</div>
+          <div class="era-meta">{{ era.date_range }} &middot; {{ era.entry_count }} entries &middot; {{ "%.1f"|format(era.entries_per_month) }}/mo &middot; {{ "%.0f"|format(era.words_per_entry) }}w avg</div>
+          <div class="era-meta">
+            Valence: {{ "%.2f"|format(era.mean_valence) if era.mean_valence is not none else "—" }}
+            &middot; Energy: {{ "%.2f"|format(era.mean_energy) if era.mean_energy is not none else "—" }}
+            &middot; I-ratio: {{ "%.1f%%"|format(era.mean_i_ratio * 100) if era.mean_i_ratio is not none else "—" }}
+          </div>
+          {% if era.key_shift %}
+          <p style="font-size: 0.83rem; color: var(--ink-secondary); margin: 0.4rem 0 0;">{{ era.key_shift }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if dossier.recurring_loops %}
+      <div class="subchapter-label" style="margin-top: 1.5rem;">
+        <h3>4.3 Recurring Loops (Embedding Similarity &ge; 0.85)</h3>
+        <span>Long-gap thematic returns detected from Titan v2 vectors</span>
+      </div>
+      <div class="dossier-card">
+        {% for rloop in dossier.recurring_loops %}
+        <div class="mirror-item" style="{% if loop.first %}border-top: none; margin-top: 0; padding-top: 0;{% endif %}">
+          <div class="mirror-item-head">
+            <span class="mirror-item-title">{{ rloop.loop_label }}</span>
+            <span class="era-meta" style="margin: 0;">sim {{ "%.3f"|format(rloop.similarity) }} &middot; gap {{ rloop.gap_days }}d</span>
+          </div>
+          <p class="mirror-item-body">{{ rloop.pattern_note }}</p>
+          <div class="mirror-receipt">
+            <div class="mirror-receipt-meta">{{ rloop.a_date or "undated" }} (#{{ rloop.a_entry_id }}) &harr; {{ rloop.b_date or "undated" }} (#{{ rloop.b_entry_id }})</div>
+            <div>&ldquo;{{ rloop.a_quote }}&rdquo; &rarr; &ldquo;{{ rloop.b_quote }}&rdquo;</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if dossier.entity_valence %}
+      <div class="subchapter-label" style="margin-top: 1.5rem;">
+        <h3>4.4 Entity &amp; Relationship Valence</h3>
+        <span>Aggregated surrounding sentiment &amp; 48h trailing valence shift</span>
+      </div>
+      <div class="dossier-card">
+        <div class="disclaimer-note">{{ dossier.entity_valence.disclaimer }}</div>
+        {% if dossier.entity_valence.status == "insufficient_signal" %}
+        <p class="mirror-summary">Insufficient repeated entity mentions to compute reliable valence stats.</p>
+        {% else %}
+        <div class="entity-columns">
+          <div>
+            <h4 style="margin: 0 0 0.4rem; color: #9F4A3C; font-size: 0.84rem;">Lower-Valence Mentions (Draining)</h4>
+            <table class="entity-table">
+              <thead><tr><th>Entity</th><th>N</th><th>Valence</th><th>Energy</th><th>&Delta;48h</th></tr></thead>
+              <tbody>
+                {% for e in dossier.entity_valence.draining %}
+                <tr>
+                  <td>{{ e.entity }}</td>
+                  <td>{{ e.mention_count }}</td>
+                  <td>{{ "%.2f"|format(e.mean_valence) }}</td>
+                  <td>{{ "%.2f"|format(e.mean_energy) if e.mean_energy is not none else "—" }}</td>
+                  <td>{{ "%+.2f"|format(e.trailing_48h_valence_delta) if e.trailing_48h_valence_delta is not none else "—" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h4 style="margin: 0 0 0.4rem; color: #2F6F4E; font-size: 0.84rem;">Higher-Valence Mentions (Lifting)</h4>
+            <table class="entity-table">
+              <thead><tr><th>Entity</th><th>N</th><th>Valence</th><th>Energy</th><th>&Delta;48h</th></tr></thead>
+              <tbody>
+                {% for e in dossier.entity_valence.lifting %}
+                <tr>
+                  <td>{{ e.entity }}</td>
+                  <td>{{ e.mention_count }}</td>
+                  <td>{{ "%.2f"|format(e.mean_valence) }}</td>
+                  <td>{{ "%.2f"|format(e.mean_energy) if e.mean_energy is not none else "—" }}</td>
+                  <td>{{ "%+.2f"|format(e.trailing_48h_valence_delta) if e.trailing_48h_valence_delta is not none else "—" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </section>
+
+    {% if dossier.mirrors %}
+    <section class="chapter" id="chapter-mirrors" aria-labelledby="sec-mirrors">
+      <div class="chapter-header">
+        <span class="chapter-num">M</span>
+        <h2 id="sec-mirrors">The Mirrors</h2>
+        <span class="chapter-sub">Balanced evidence-backed Hard Truths &amp; Unnoticed Strengths</span>
+      </div>
+      <div class="mirrors-grid">
+        <div class="mirror-card">
+          <div class="mirror-card-header">
+            <h3 class="mirror-card-title">Hard Truths (Blind Spots &amp; Friction)</h3>
+            <span class="mirror-pill hard">{{ dossier.mirrors.blind_spots_and_friction.status }}</span>
+          </div>
+          {% if dossier.mirrors.blind_spots_and_friction.status == "insufficient_signal" %}
+          <p class="mirror-summary">{{ dossier.mirrors.blind_spots_and_friction.summary or "Insufficient corroborated signal meeting the 3-receipt threshold." }}</p>
+          {% else %}
+          <p class="mirror-summary">{{ dossier.mirrors.blind_spots_and_friction.summary }}</p>
+          <details class="mirror-toggle">
+            <summary>Reveal Hard Truths ({{ dossier.mirrors.blind_spots_and_friction.items | length }})</summary>
+            {% for item in dossier.mirrors.blind_spots_and_friction.items %}
+            <div class="mirror-item">
+              <div class="mirror-item-head">
+                <span class="mirror-pill hard">{{ item.category.replace("_", " ") }}</span>
+                <span class="mirror-item-title">{{ item.claim }}</span>
+              </div>
+              <p class="mirror-item-body">{{ item.the_pattern }}</p>
+              <details class="mirror-receipts">
+                <summary>Show {{ item.the_receipts | length }} dated receipt(s)</summary>
+                <div class="mirror-receipt-list">
+                  {% for r in item.the_receipts %}
+                  <div class="mirror-receipt">
+                    <div class="mirror-receipt-meta">{{ r.date or "undated" }} &middot; {{ r.source_type or "entry" }} &middot; #{{ r.entry_id }}</div>
+                    <div>&ldquo;{{ r.quote }}&rdquo;</div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </details>
+              <div class="mirror-counter"><strong>Steelman counter:</strong> {{ item.steelman_counter }}</div>
+            </div>
+            {% endfor %}
+          </details>
+          {% endif %}
+        </div>
+
+        <div class="mirror-card">
+          <div class="mirror-card-header">
+            <h3 class="mirror-card-title">Unnoticed Strengths &amp; Growth</h3>
+            <span class="mirror-pill strength">{{ dossier.mirrors.unnoticed_strengths.status }}</span>
+          </div>
+          {% if dossier.mirrors.unnoticed_strengths.status == "insufficient_signal" %}
+          <p class="mirror-summary">{{ dossier.mirrors.unnoticed_strengths.summary or "Insufficient corroborated signal meeting the 3-receipt threshold." }}</p>
+          {% else %}
+          <p class="mirror-summary">{{ dossier.mirrors.unnoticed_strengths.summary }}</p>
+          {% for item in dossier.mirrors.unnoticed_strengths.items %}
+          <div class="mirror-item">
+            <div class="mirror-item-head">
+              <span class="mirror-pill strength">{{ item.category.replace("_", " ") }}</span>
+              <span class="mirror-item-title">{{ item.headline }}</span>
+            </div>
+            <p class="mirror-item-body">{{ item.why_it_goes_unnoticed }}</p>
+            <details class="mirror-receipts">
+              <summary>Show {{ item.the_receipts | length }} dated receipt(s)</summary>
+              <div class="mirror-receipt-list">
+                {% for r in item.the_receipts %}
+                <div class="mirror-receipt">
+                  <div class="mirror-receipt-meta">{{ r.date or "undated" }} &middot; {{ r.source_type or "entry" }} &middot; #{{ r.entry_id }}</div>
+                  <div>&ldquo;{{ r.quote }}&rdquo;</div>
+                </div>
+                {% endfor %}
+              </div>
+            </details>
+            <div class="mirror-counter"><strong>Reality check:</strong> {{ item.reality_check }}</div>
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="chapter" id="chapter-05" aria-labelledby="sec-playbook">
+      <div class="chapter-header">
+        <span class="chapter-num">05</span>
+        <h2 id="sec-playbook">Actionable Playbook</h2>
+        <span class="chapter-sub">Personal operating manual, 14-day protocols &amp; blind-spot inquiry</span>
+      </div>
+
+      <div class="subchapter-label" style="margin-top: 0.25rem;">
+        <h3>5.1 Personal Operating Manual</h3>
+        <span>Empirical conditions correlated with recharge, early strain, and high agency</span>
+      </div>
+      <div class="dossier-card">
+        <div class="manual-grid">
+          <div class="manual-col">
+            <h4>Energy &amp; Recharge Triggers</h4>
+            {% for bullet in dossier.operating_manual.energy_recharge_triggers %}
+            <div class="manual-item evidence-trigger"
+                 data-evidence-id="{{ bullet.evidence.evidence_id }}"
+                 tabindex="0"
+                 role="button"
+                 aria-controls="evidence-drawer"
+                 aria-expanded="false">
+              <div class="manual-item-title">{{ bullet.headline }}</div>
+              <p class="manual-item-detail">{{ bullet.detail }}</p>
+              <span class="cite-pill">{{ bullet.evidence.supporting_quotes | length }} quote(s) &#8599;</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="manual-col">
+            <h4>Early Warning Signs</h4>
+            {% for bullet in dossier.operating_manual.early_warning_signs %}
+            <div class="manual-item evidence-trigger"
+                 data-evidence-id="{{ bullet.evidence.evidence_id }}"
+                 tabindex="0"
+                 role="button"
+                 aria-controls="evidence-drawer"
+                 aria-expanded="false">
+              <div class="manual-item-title">{{ bullet.headline }}</div>
+              <p class="manual-item-detail">{{ bullet.detail }}</p>
+              <span class="cite-pill">{{ bullet.evidence.supporting_quotes | length }} quote(s) &#8599;</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="manual-col">
+            <h4>High-Leverage Environments</h4>
+            {% for bullet in dossier.operating_manual.high_leverage_environments %}
+            <div class="manual-item evidence-trigger"
+                 data-evidence-id="{{ bullet.evidence.evidence_id }}"
+                 tabindex="0"
+                 role="button"
+                 aria-controls="evidence-drawer"
+                 aria-expanded="false">
+              <div class="manual-item-title">{{ bullet.headline }}</div>
+              <p class="manual-item-detail">{{ bullet.detail }}</p>
+              <span class="cite-pill">{{ bullet.evidence.supporting_quotes | length }} quote(s) &#8599;</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="subchapter-label">
+        <h3>5.2 Targeted 14-Day Behavioral Experiments</h3>
+        <span>Time-boxed falsifiable trials derived from observed cross-source tensions</span>
+      </div>
+      <div class="experiment-list">
+        {% for exp in dossier.experiments %}
+        <article class="experiment-card evidence-trigger"
+                 data-evidence-id="{{ exp.evidence.evidence_id }}"
+                 tabindex="0"
+                 role="button"
+                 aria-controls="evidence-drawer"
+                 aria-expanded="false">
+          <div class="exp-header">
+            <span class="exp-num">EXP {{ "%02d" | format(loop.index) }}</span>
+            <h3 class="exp-title">{{ exp.title }}</h3>
+            <span class="exp-pill">{{ exp.duration_days }}-Day Protocol</span>
+            <span class="cite-pill" style="margin-left: auto;">Inspect tension quotes &#8599;</span>
+          </div>
+          <div class="exp-flow">
+            <div class="exp-step">
+              <span class="exp-step-label">01 &middot; Observed Pattern</span>
+              {{ exp.observed_pattern }}
+            </div>
+            <div class="exp-step">
+              <span class="exp-step-label">02 &middot; Specific Hypothesis</span>
+              {{ exp.hypothesis }}
+            </div>
+            <div class="exp-step exp-step-action">
+              <span class="exp-step-label">03 &middot; Action to Try</span>
+              {{ exp.action_to_try }}
+            </div>
+            <div class="exp-step">
+              <span class="exp-step-label">04 &middot; Signal to Track</span>
+              {{ exp.signal_to_track }}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="subchapter-label">
+        <h3>5.3 Blind-Spot Journaling Prompts</h3>
+        <span>Questions targeting low-signal, omitted, or unresolved themes in the corpus</span>
+      </div>
+      <div class="prompt-grid">
+        {% for prompt in dossier.blind_spot_prompts %}
+        <article class="prompt-card evidence-trigger"
+                 data-evidence-id="{{ prompt.evidence.evidence_id }}"
+                 tabindex="0"
+                 role="button"
+                 aria-controls="evidence-drawer"
+                 aria-expanded="false">
+          <div class="prompt-theme">{{ prompt.theme }}</div>
+          <p class="prompt-signal">{{ prompt.blind_spot_signal }}</p>
+          <p class="prompt-question">&ldquo;{{ prompt.journaling_prompt }}&rdquo;</p>
+          <div class="prompt-footer">
+            <span style="font-size: 0.72rem; color: var(--ink-muted);">Sample n = {{ prompt.evidence.sample_count or "—" }}</span>
+            <span class="cite-pill">Inspect evidence &#8599;</span>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="print-evidence-appendix" aria-label="Evidence Appendix">
+      <div class="chapter-header">
+        <span class="chapter-num">A</span>
+        <h2>Cited Evidence Appendix</h2>
+        <span class="chapter-sub">Complete verbatim supporting &amp; counter-evidence ledger</span>
+      </div>
+      <div class="appendix-grid">
+        {% for eid, bundle in evidence_map.items() %}
+        <div class="appendix-item">
+          <div class="eyebrow" style="margin-bottom: 0.2rem;">{{ bundle.confidence | upper }} CONFIDENCE{% if bundle.sample_count %} &middot; N = {{ bundle.sample_count }}{% endif %}</div>
+          <h3 style="margin: 0 0 0.25rem; font-size: 1rem;">{{ bundle.label }}</h3>
+          <p style="margin: 0 0 0.65rem; font-size: 0.81rem; color: var(--ink-secondary);">{{ bundle.summary }}</p>
+          {% for q in bundle.supporting_quotes %}
+          <div class="quote-card">
+            <div class="quote-meta">
+              <span class="quote-modality mod-{{ q.source_type }}">{{ source_labels[q.source_type] }}</span>
+              <span>{{ q.entry_date or q.title or "Undated" }}</span>
+              {% if entry_url_base %}
+              <a class="entry-cite" href="{{ entry_url_base }}/entry/{{ q.entry_id }}{% if q.highlight_id %}?highlight_id={{ q.highlight_id }}{% endif %}">#entry_{{ q.entry_id }}</a>
+              {% else %}
+              <span class="entry-cite">#entry_{{ q.entry_id }}</span>
+              {% endif %}
+            </div>
+            <p class="quote-text">&ldquo;{{ q.quote }}&rdquo;</p>
+            {% if q.context_note %}<p class="quote-note">{{ q.context_note }}</p>{% endif %}
+          </div>
+          {% endfor %}
+          {% for q in bundle.counter_evidence_quotes %}
+          <div class="quote-card counter">
+            <div class="quote-meta">
+              <span class="quote-modality mod-{{ q.source_type }}">Counter &middot; {{ source_labels[q.source_type] }}</span>
+              <span>{{ q.entry_date or q.title or "Undated" }}</span>
+              {% if entry_url_base %}
+              <a class="entry-cite" href="{{ entry_url_base }}/entry/{{ q.entry_id }}{% if q.highlight_id %}?highlight_id={{ q.highlight_id }}{% endif %}">#entry_{{ q.entry_id }}</a>
+              {% else %}
+              <span class="entry-cite">#entry_{{ q.entry_id }}</span>
+              {% endif %}
+            </div>
+            <p class="quote-text">&ldquo;{{ q.quote }}&rdquo;</p>
+            {% if q.context_note %}<p class="quote-note">{{ q.context_note }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside id="evidence-drawer" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div class="drawer-topbar">
+        <div class="drawer-nav">
+          <button type="button" class="drawer-step-btn" id="drawer-prev-btn" title="Previous item (Left Arrow)">&larr; Prev</button>
+          <button type="button" class="drawer-step-btn" id="drawer-next-btn" title="Next item (Right Arrow)">Next &rarr;</button>
+          <span class="drawer-pos" id="drawer-pos"></span>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="Close evidence drawer">&times;</button>
+      </div>
+      <div class="eyebrow" id="drawer-meta" style="margin-bottom: 0.25rem;">Evidence</div>
+      <h2 id="drawer-title" style="margin: 0; font-size: 1.22rem;">Inspect Citation</h2>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script id="dossier-evidence-data" type="application/json">{{ evidence_json }}</script>
+  <script>
+    (function () {
+      var dataEl = document.getElementById("dossier-evidence-data");
+      var evidenceMap = dataEl ? JSON.parse(dataEl.textContent || "{}") : {};
+      var entryUrlBase = {{ (entry_url_base or "") | tojson }};
+      var sourceLabels = {
+        journal: "Journal",
+        therapy: "Therapy",
+        reflection: "Reflection",
+        book: "Book"
+      };
+
+      var triggers = Array.prototype.slice.call(document.querySelectorAll(".evidence-trigger"));
+      var drawer = document.getElementById("evidence-drawer");
+      var backdrop = document.getElementById("drawer-backdrop");
+      var closeBtn = document.getElementById("drawer-close-btn");
+      var prevBtn = document.getElementById("drawer-prev-btn");
+      var nextBtn = document.getElementById("drawer-next-btn");
+      var posEl = document.getElementById("drawer-pos");
+      var titleEl = document.getElementById("drawer-title");
+      var metaEl = document.getElementById("drawer-meta");
+      var bodyEl = document.getElementById("drawer-body");
+      var activeIndex = -1;
+
+      function makeQuoteCard(q, isCounter) {
+        var card = document.createElement("div");
+        card.className = isCounter ? "quote-card counter" : "quote-card";
+
+        var meta = document.createElement("div");
+        meta.className = "quote-meta";
+
+        var mod = document.createElement("span");
+        mod.className = "quote-modality mod-" + q.source_type;
+        mod.textContent = (isCounter ? "Counter · " : "") + (sourceLabels[q.source_type] || q.source_type);
+        meta.appendChild(mod);
+
+        var when = document.createElement("span");
+        when.textContent = q.entry_date || q.title || "Undated";
+        meta.appendChild(when);
+
+        var cite;
+        if (entryUrlBase) {
+          cite = document.createElement("a");
+          cite.href = entryUrlBase + "/entry/" + q.entry_id + (q.highlight_id ? "?highlight_id=" + q.highlight_id : "");
+          cite.target = "_blank";
+          cite.rel = "noopener";
+        } else {
+          cite = document.createElement("span");
+        }
+        cite.className = "entry-cite";
+        cite.textContent = "#entry_" + q.entry_id;
+        meta.appendChild(cite);
+        card.appendChild(meta);
+
+        var txt = document.createElement("p");
+        txt.className = "quote-text";
+        txt.textContent = "\u201c" + q.quote + "\u201d";
+        card.appendChild(txt);
+
+        if (q.context_note) {
+          var note = document.createElement("p");
+          note.className = "quote-note";
+          note.textContent = q.context_note;
+          card.appendChild(note);
+        }
+        return card;
+      }
+
+      function closeDrawer() {
+        var restoreEl = activeIndex >= 0 ? triggers[activeIndex] : null;
+        drawer.classList.remove("open");
+        backdrop.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+        if (restoreEl) {
+          restoreEl.classList.remove("is-active");
+          restoreEl.setAttribute("aria-expanded", "false");
+          restoreEl.focus({ preventScroll: true });
+        }
+        activeIndex = -1;
+      }
+
+      function openDrawerByIndex(idx, scrollTrigger) {
+        if (idx < 0 || idx >= triggers.length) return;
+        var trigger = triggers[idx];
+        var eid = trigger.getAttribute("data-evidence-id");
+        var bundle = evidenceMap[eid];
+        if (!bundle) return;
+
+        if (activeIndex >= 0 && triggers[activeIndex]) {
+          triggers[activeIndex].classList.remove("is-active");
+          triggers[activeIndex].setAttribute("aria-expanded", "false");
+        }
+        activeIndex = idx;
+        trigger.classList.add("is-active");
+        trigger.setAttribute("aria-expanded", "true");
+        if (scrollTrigger && typeof trigger.scrollIntoView === "function") {
+          trigger.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        posEl.textContent = (idx + 1) + " / " + triggers.length;
+        titleEl.textContent = bundle.label || eid;
+        var sampleText = bundle.sample_count ? " · n = " + bundle.sample_count + " entries" : "";
+        metaEl.textContent = (bundle.confidence || "moderate").toUpperCase() + " CONFIDENCE" + sampleText;
+
+        bodyEl.innerHTML = "";
+
+        var summary = document.createElement("p");
+        summary.style.fontSize = "0.9rem";
+        summary.style.color = "var(--ink-secondary)";
+        summary.style.marginTop = "0";
+        summary.textContent = bundle.summary || "";
+        bodyEl.appendChild(summary);
+
+        var sup = bundle.supporting_quotes || [];
+        var ctr = bundle.counter_evidence_quotes || [];
+        var totalQ = sup.length + ctr.length;
+        if (totalQ > 0) {
+          var meter = document.createElement("div");
+          meter.className = "balance-meter";
+          var supBar = document.createElement("div");
+          supBar.className = "balance-sup";
+          supBar.style.width = ((sup.length / totalQ) * 100).toFixed(1) + "%";
+          var ctrBar = document.createElement("div");
+          ctrBar.className = "balance-ctr";
+          ctrBar.style.width = ((ctr.length / totalQ) * 100).toFixed(1) + "%";
+          meter.appendChild(supBar);
+          meter.appendChild(ctrBar);
+          bodyEl.appendChild(meter);
+
+          var lbls = document.createElement("div");
+          lbls.className = "balance-labels";
+          var l1 = document.createElement("span");
+          l1.textContent = sup.length + " Supporting";
+          var l2 = document.createElement("span");
+          l2.textContent = ctr.length + " Counter-evidence";
+          lbls.appendChild(l1);
+          lbls.appendChild(l2);
+          bodyEl.appendChild(lbls);
+        }
+
+        var supTitle = document.createElement("div");
+        supTitle.className = "drawer-section-title";
+        supTitle.textContent = "Supporting Verbatim Evidence (" + sup.length + ")";
+        bodyEl.appendChild(supTitle);
+        sup.forEach(function (q) { bodyEl.appendChild(makeQuoteCard(q, false)); });
+
+        var ctrTitle = document.createElement("div");
+        ctrTitle.className = "drawer-section-title";
+        ctrTitle.textContent = "Disconfirming & Counter-Evidence (" + ctr.length + ")";
+        bodyEl.appendChild(ctrTitle);
+        if (ctr.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty-counter";
+          empty.textContent = "No strong counter-evidence found in sampled window — treat as potential blind spot.";
+          bodyEl.appendChild(empty);
+        } else {
+          ctr.forEach(function (q) { bodyEl.appendChild(makeQuoteCard(q, true)); });
+        }
+
+        var wasOpen = drawer.classList.contains("open");
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+        bodyEl.scrollTop = 0;
+        if (!wasOpen) {
+          closeBtn.focus({ preventScroll: true });
+        }
+      }
+
+      triggers.forEach(function (el, idx) {
+        el.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openDrawerByIndex(idx, false);
+        });
+        el.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            openDrawerByIndex(idx, false);
+          }
+        });
+      });
+
+      prevBtn.addEventListener("click", function () {
+        if (activeIndex < 0) return;
+        var nextIdx = (activeIndex - 1 + triggers.length) % triggers.length;
+        openDrawerByIndex(nextIdx, true);
+      });
+
+      nextBtn.addEventListener("click", function () {
+        if (activeIndex < 0) return;
+        var nextIdx = (activeIndex + 1) % triggers.length;
+        openDrawerByIndex(nextIdx, true);
+      });
+
+      closeBtn.addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", function (e) {
+        if (!drawer.classList.contains("open")) return;
+        if (e.key === "Escape") {
+          closeDrawer();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          openDrawerByIndex((activeIndex - 1 + triggers.length) % triggers.length, true);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          openDrawerByIndex((activeIndex + 1) % triggers.length, true);
+        }
+      });
+
+      // Scroll-spy for sticky chapter navigation
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav-link"));
+      if ("IntersectionObserver" in window && navLinks.length > 0) {
+        var linkById = {};
+        navLinks.forEach(function (lnk) {
+          var hash = lnk.getAttribute("href");
+          if (hash && hash.charAt(0) === "#") {
+            linkById[hash.slice(1)] = lnk;
+          }
+        });
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                var activeLink = linkById[entry.target.id];
+                if (activeLink) {
+                  navLinks.forEach(function (l) { l.classList.remove("is-current"); });
+                  activeLink.classList.add("is-current");
+                }
+              }
+            });
+          },
+          { rootMargin: "-18% 0px -68% 0px", threshold: 0 }
+        );
+        Object.keys(linkById).forEach(function (id) {
+          var sec = document.getElementById(id);
+          if (sec) observer.observe(sec);
+        });
+      }
+
+      var appendixBtn = document.getElementById("toggle-appendix-btn");
+      var appendix = document.getElementById("print-evidence-appendix");
+      if (appendixBtn && appendix) {
+        appendixBtn.addEventListener("click", function () {
+          var visible = appendix.classList.toggle("is-visible");
+          appendixBtn.setAttribute("aria-pressed", visible ? "true" : "false");
+          appendixBtn.textContent = visible
+            ? "Hide Evidence Appendix"
+            : "Include Evidence Appendix for PDF Print";
+        });
+      }
+
+      var printBtn = document.getElementById("print-dossier-btn");
+      if (printBtn) {
+        printBtn.addEventListener("click", function () { window.print(); });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+[project]
+name = "jai-vault"
+version = "0.1.0"
+description = "Privacy-first personal knowledge digest from journals, therapy notes, and book notes"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pymupdf>=1.24.0",
+    "python-dateutil>=2.9.0",
+    "boto3>=1.35.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.8.0",
+    "python-dotenv>=1.0.1",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "jinja2>=3.1.4",
+    "python-docx>=1.2.0",
+]
+
+[project.optional-dependencies]
+analytics = [
+    "numpy>=2.0.0",
+]
+umap = [
+    "numpy>=2.0.0",
+    "umap-learn>=0.5.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[project.scripts]
+pd-ingest = "src.ingest:main"
+pd-preprocess = "src.preprocess:main"
+pd-digest = "src.digest:main"
+pd-feedback-api = "src.feedback_api:main"
+pd-embed = "src.embeddings:main"
+pd-loops = "src.open_loops:main"
+pd-jai-api = "src.jai_api:main"
+pd-render-dossier = "src.render_dossier:main"
+pd-profile = "src.profile_agent:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

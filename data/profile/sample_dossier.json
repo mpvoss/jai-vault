@@ -1,0 +1,1821 @@
+{
+  "schema_version": "1.0",
+  "header": {
+    "title": "Longitudinal Psychological Dossier",
+    "subtitle": "Synthetic Sample Archive — Preview Fixture (Fictional Persona)",
+    "generated_at": "2026-12-29",
+    "date_span_start": "2019-01-08",
+    "date_span_end": "2026-12-22",
+    "total_entries": 920,
+    "total_words": 384200,
+    "source_breakdown": {
+      "journal": 812,
+      "therapy": 44,
+      "reflection": 22,
+      "book": 42
+    },
+    "overall_confidence": "high",
+    "confidence_rationale": "8-year multi-modality span with 920 entries and strong triangulation across daily journals, therapy summaries, annual reflections, and book notes.",
+    "methodology_note": "Descriptive synthesis of synthetic writing across four modalities. Scores reflect recurring linguistic and thematic patterns, not clinical diagnoses."
+  },
+  "profile_summary": {
+    "headline": "High-Autonomy Analytical Builder with Growing Relational & Somatic Openness",
+    "archetypes": [
+      {
+        "label": "The Pragmatic Systems Builder",
+        "fit": "primary",
+        "basis": "High Openness (82, Curiosity 88) and Systems & Order (79), paired with a narrow 14-point stable analytical framing band (19–33) and declining hedge density (-0.36 pts)."
+      },
+      {
+        "label": "The Selective Collaborator",
+        "fit": "secondary",
+        "basis": "Moderate-low stimulation seeking (28) balanced by strong relational depth (62) and a recent 12-month shift toward small-group collaboration (38 mean to 49 recent)."
+      }
+    ],
+    "paragraphs": [
+      "Across eight years of writing, your most enduring trait is cognitive structuring under complexity: when uncertainty rises, you reliably convert friction into written models, bounded experiments, and clean checklists. Energy resets happen primarily in quiet, uncluttered solo blocks, yet prolonged isolation flattens momentum—making candid 1:1 walks and small, high-trust builder teams your sharpest external vitality multipliers.",
+      "Two complementary patterns anchor the archive across all four modalities: the Pragmatic Systems Builder and the Selective Collaborator. High intellectual curiosity and experimental mindset show up consistently in both book annotations and weekday execution, while declining first-person I-ratio (8.9% peak down to 6.8%) and lower hedging reflect a steady multi-year shift from inward self-auditing toward clearer outward agency.",
+      "Your central growth edges sit at the gap between intellectual ideals and in-the-moment habits. While book notes and annual reflections strongly endorse guilt-free rest and early delegation, raw weekday journals trail by 43 to 54 points—defaulting to solo polishing until friction peaks and justifying leisure as fuel for future output. Watching absolutist language spikes ('always', 'never') during sleep-debt weeks offers an early signal to pause before over-scoping."
+    ],
+    "evidence_basis": {
+      "entries_analyzed": 920,
+      "date_span": "2019-01 to 2026-12",
+      "confidence": "high"
+    }
+  },
+  "executive_thesis": "This fictional archive reveals a builder who reliably regulates complexity through structured analysis and deep solo work, yet experiences their sharpest vitality during unstructured, honest conversations with a small circle of trusted peers. Over eight years, the core tension has shifted from chasing external momentum to protecting recovery bandwidth without triggering restlessness or guilt.",
+  "core_spectrums": [
+    {
+      "id": "solitude-social",
+      "left_pole": "Solitude & Deep Recharge",
+      "right_pole": "Social Immersion & Momentum",
+      "mean_score": 38,
+      "min_score": 16,
+      "max_score": 62,
+      "recent_score": 49,
+      "stability_label": "state_dependent",
+      "interpretation": "Broad 46-point seasonal swing: solo recovery anchors low-energy quarters, while recent 12m entries shift markedly toward small-group collaboration.",
+      "evidence": {
+        "evidence_id": "spec-solitude-social",
+        "label": "Solitude vs. Social Immersion",
+        "summary": "Energy resets reliably happen alone, though prolonged isolation eventually flattens mood and sparks deliberate re-engagement.",
+        "confidence": "high",
+        "sample_count": 148,
+        "supporting_quotes": [
+          {
+            "quote": "Two quiet mornings with coffee and zero meetings gave me back more clarity than an entire week of catch-up calls.",
+            "entry_id": 104,
+            "highlight_id": 11,
+            "source_type": "journal",
+            "entry_date": "2024-03-14",
+            "context_note": "Representative post-sprint recovery entry."
+          },
+          {
+            "quote": "Solitude is where I repair the signal, not where I want to stay permanently.",
+            "entry_id": 702,
+            "source_type": "reflection",
+            "entry_date": null,
+            "title": "annual_reset_2025",
+            "context_note": "Explicit framing of solitude as restorative rather than avoidant."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Went into Friday evening exhausted, stayed for the three-hour dinner with Maya and Devon, and walked home buzzing.",
+            "entry_id": 841,
+            "source_type": "journal",
+            "entry_date": "2026-09-18",
+            "context_note": "High-trust small groups reverse expected social drain."
+          }
+        ]
+      }
+    },
+    {
+      "id": "analytical-somatic",
+      "left_pole": "Analytical Framing",
+      "right_pole": "Somatic & Immediate Feeling",
+      "mean_score": 26,
+      "min_score": 19,
+      "max_score": 33,
+      "recent_score": 31,
+      "stability_label": "stable_trait",
+      "interpretation": "Narrow 14-point band across all eight years: cognitive structuring is the durable default, with modest recent growth in naming bodily cues.",
+      "evidence": {
+        "evidence_id": "spec-analytical-somatic",
+        "label": "Analytical Framing vs. Somatic Feeling",
+        "summary": "Emotions are routinely mapped into diagrams, checklists, and hypotheses before being felt physically.",
+        "confidence": "high",
+        "sample_count": 192,
+        "supporting_quotes": [
+          {
+            "quote": "When tension hits my chest, my first reflex is to open a blank doc and build a decision matrix.",
+            "entry_id": 215,
+            "source_type": "therapy",
+            "entry_date": "2023-11-02",
+            "context_note": "Core therapeutic observation on intellectualization."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Skipped the pros/cons list and just noticed my jaw had been clenched since Tuesday. Sat with it for ten minutes.",
+            "entry_id": 889,
+            "source_type": "journal",
+            "entry_date": "2026-11-06",
+            "context_note": "Emerging capacity for direct somatic awareness."
+          }
+        ]
+      }
+    },
+    {
+      "id": "autonomy-connection",
+      "left_pole": "Autonomy & Self-Reliance",
+      "right_pole": "Interdependence & Asking for Help",
+      "mean_score": 32,
+      "min_score": 18,
+      "max_score": 56,
+      "recent_score": 44,
+      "stability_label": "moderate_range",
+      "interpretation": "Strong self-reliance baseline that flexes noticeably upward during high-stakes transitions and coaching check-ins.",
+      "evidence": {
+        "evidence_id": "spec-autonomy-connection",
+        "label": "Autonomy vs. Interdependence",
+        "summary": "Default problem-solving is solo; trust in delegating and asking early has climbed steadily since 2024.",
+        "confidence": "high",
+        "sample_count": 121,
+        "supporting_quotes": [
+          {
+            "quote": "I always assume I should fix the leaky draft myself before anyone else sees it.",
+            "entry_id": 318,
+            "source_type": "journal",
+            "entry_date": "2022-07-19",
+            "context_note": "Perfectionist self-reliance reflex."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Sharing the unfinished Harborline roadmap with the Northstar team saved two weeks of second-guessing.",
+            "entry_id": 864,
+            "source_type": "journal",
+            "entry_date": "2026-10-09",
+            "context_note": "Positive feedback loop when inviting help early."
+          }
+        ]
+      }
+    },
+    {
+      "id": "past-future",
+      "left_pole": "Retrospective Processing",
+      "right_pole": "Future Planning & Simulation",
+      "mean_score": 61,
+      "min_score": 34,
+      "max_score": 82,
+      "recent_score": 54,
+      "stability_label": "state_dependent",
+      "interpretation": "Forward-simulation dominates during goal sprints; autumn reflections pull sharply back into integration and memory.",
+      "evidence": {
+        "evidence_id": "spec-past-future",
+        "label": "Past vs. Future Orientation",
+        "summary": "High baseline scenario-planning eases toward present-tense noticing during retreats and calmer quarters.",
+        "confidence": "moderate",
+        "sample_count": 96,
+        "supporting_quotes": [
+          {
+            "quote": "Spent half the walk rehearsing three versions of a conversation that hasn't even been scheduled.",
+            "entry_id": 412,
+            "source_type": "journal",
+            "entry_date": "2024-08-27",
+            "context_note": "Pre-emptive simulation during uncertainty."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Today I didn't optimize tomorrow at all. Just watched rain hit the cedar fence in Portland.",
+            "entry_id": 798,
+            "source_type": "reflection",
+            "entry_date": null,
+            "title": "autumn_cabin_notes",
+            "context_note": "Grounded present-moment awareness."
+          }
+        ]
+      }
+    },
+    {
+      "id": "craft-rest",
+      "left_pole": "Output & Optimization",
+      "right_pole": "Unstructured Play & Rest",
+      "mean_score": 29,
+      "min_score": 14,
+      "max_score": 50,
+      "recent_score": 37,
+      "stability_label": "moderate_range",
+      "interpretation": "Productivity language stays dominant, though unscheduled weekends appear more favorably in 2026 notes.",
+      "evidence": {
+        "evidence_id": "spec-craft-rest",
+        "label": "Output vs. Unstructured Rest",
+        "summary": "Leisure is often justified as recovery for future output rather than enjoyed intrinsically.",
+        "confidence": "high",
+        "sample_count": 134,
+        "supporting_quotes": [
+          {
+            "quote": "Even my hobby reading feels suspiciously like a syllabus I need to finish by Sunday.",
+            "entry_id": 511,
+            "source_type": "journal",
+            "entry_date": "2025-01-12",
+            "context_note": "Self-aware humor around turning play into a checklist."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Rest is not the reward for finishing; it is a prerequisite for clear judgment.",
+            "entry_id": 910,
+            "source_type": "book",
+            "entry_date": null,
+            "title": "Quiet Leverage (Synthetic Notes)",
+            "context_note": "Aspirational principle captured in book notes."
+          }
+        ]
+      }
+    }
+  ],
+  "ocean_profile": [
+    {
+      "code": "O",
+      "name": "Openness",
+      "score": 82,
+      "min_score": 74,
+      "max_score": 90,
+      "confidence": "high",
+      "summary": "Consistently high appetite for cross-disciplinary synthesis, novel frameworks, and long-form reflection.",
+      "facets": [
+        {
+          "id": "o-curiosity",
+          "name": "Intellectual Curiosity",
+          "score": 88,
+          "confidence": "high",
+          "evidence": {
+            "evidence_id": "ocean-o-curiosity",
+            "label": "Openness · Intellectual Curiosity",
+            "summary": "Recurring habit of connecting technical systems thinking with psychology and history.",
+            "confidence": "high",
+            "sample_count": 88,
+            "supporting_quotes": [
+              {
+                "quote": "Good architecture and good boundaries solve the same problem: keeping local complexity from leaking everywhere.",
+                "entry_id": 620,
+                "source_type": "journal",
+                "entry_date": "2025-05-03",
+                "context_note": "Cross-domain metaphor typical of high curiosity."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Tired of starting new frameworks. Just want to apply one boring principle for six months.",
+                "entry_id": 844,
+                "source_type": "journal",
+                "entry_date": "2026-07-21",
+                "context_note": "Deliberate saturation against novelty-chasing."
+              }
+            ]
+          }
+        },
+        {
+          "id": "o-aesthetic",
+          "name": "Aesthetic Sensitivity",
+          "score": 72,
+          "confidence": "moderate",
+          "evidence": {
+            "evidence_id": "ocean-o-aesthetic",
+            "label": "Openness · Aesthetic Sensitivity",
+            "summary": "Strong sensitivity to physical space, quiet lighting, and crisp editorial design.",
+            "confidence": "moderate",
+            "sample_count": 31,
+            "supporting_quotes": [
+              {
+                "quote": "A cluttered desk genuinely feels like background noise in my head.",
+                "entry_id": 144,
+                "source_type": "journal",
+                "entry_date": "2021-09-14",
+                "context_note": "Environmental aesthetics tied to cognitive calm."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Functionally shipped ugly notes all week and didn't care once momentum kicked in.",
+                "entry_id": 572,
+                "source_type": "journal",
+                "entry_date": "2025-03-08",
+                "context_note": "Pragmatism overrides polish under flow."
+              }
+            ]
+          }
+        },
+        {
+          "id": "o-experiment",
+          "name": "Experimental Mindset",
+          "score": 85,
+          "confidence": "high",
+          "evidence": {
+            "evidence_id": "ocean-o-experiment",
+            "label": "Openness · Experimental Mindset",
+            "summary": "Naturally frames habits and life adjustments as reversible time-boxed trials.",
+            "confidence": "high",
+            "sample_count": 64,
+            "supporting_quotes": [
+              {
+                "quote": "Treating morning phone-free walks as a 14-day test removes the drama of deciding forever.",
+                "entry_id": 730,
+                "source_type": "reflection",
+                "entry_date": null,
+                "title": "q1_reset_notes",
+                "context_note": "Empirical personal experimentation style."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Refused to try a different scheduling method even after three frustrating Mondays.",
+                "entry_id": 491,
+                "source_type": "journal",
+                "entry_date": "2024-11-18",
+                "context_note": "Localized rigidity when stressed."
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "evidence_id": "ocean-o",
+        "label": "Big Five · Openness",
+        "summary": "Highest and most consistent domain across the 8-year corpus.",
+        "confidence": "high",
+        "sample_count": 183,
+        "supporting_quotes": [
+          {
+            "quote": "Every book I underline hard seems to circle back to self-knowledge and clear craft.",
+            "entry_id": 912,
+            "source_type": "book",
+            "entry_date": null,
+            "title": "Reading Log 2024",
+            "context_note": "Curated book selections cluster tightly around synthesis and reflection."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Skipped the creative workshop entirely because I wanted concrete deliverables first.",
+            "entry_id": 405,
+            "source_type": "journal",
+            "entry_date": "2024-06-11",
+            "context_note": "Utility filter can dampen open-ended play."
+          }
+        ]
+      }
+    },
+    {
+      "code": "C",
+      "name": "Conscientiousness",
+      "score": 71,
+      "min_score": 52,
+      "max_score": 85,
+      "confidence": "high",
+      "summary": "Strong structural follow-through on committed goals, paired with periodic over-scoping and burnout troughs.",
+      "facets": [
+        {
+          "id": "c-systems",
+          "name": "Systems & Order",
+          "score": 79,
+          "confidence": "high",
+          "evidence": {
+            "evidence_id": "ocean-c-systems",
+            "label": "Conscientiousness · Systems & Order",
+            "summary": "Consistently builds checklists, routines, and clean archives to lower cognitive load.",
+            "confidence": "high",
+            "sample_count": 95,
+            "supporting_quotes": [
+              {
+                "quote": "When everything lives in one plain list I stop re-remembering it at 2 a.m.",
+                "entry_id": 602,
+                "source_type": "journal",
+                "entry_date": "2025-04-02",
+                "context_note": "Externalized order as anxiety regulator."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Let the tracker gather dust for six weeks because updating it felt heavier than the work.",
+                "entry_id": 745,
+                "source_type": "journal",
+                "entry_date": "2026-01-19",
+                "context_note": "Over-engineered systems collapse under load."
+              }
+            ]
+          }
+        },
+        {
+          "id": "c-follow",
+          "name": "Follow-Through",
+          "score": 68,
+          "confidence": "moderate",
+          "evidence": {
+            "evidence_id": "ocean-c-follow",
+            "label": "Conscientiousness · Follow-Through",
+            "summary": "High completion rate on scoped commitments; friction spikes when scope stays ambiguous.",
+            "confidence": "moderate",
+            "sample_count": 72,
+            "supporting_quotes": [
+              {
+                "quote": "Once I shrank the milestone to a Friday demo, the whole team unblocked overnight.",
+                "entry_id": 815,
+                "source_type": "journal",
+                "entry_date": "2026-06-05",
+                "context_note": "Clear boundaries drive execution."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Left the personal admin folder untouched for four straight months.",
+                "entry_id": 533,
+                "source_type": "journal",
+                "entry_date": "2025-02-14",
+                "context_note": "Low-urgency chores regularly stall."
+              }
+            ]
+          }
+        },
+        {
+          "id": "c-selfdisc",
+          "name": "Restraint & Pacing",
+          "score": 65,
+          "confidence": "moderate",
+          "evidence": {
+            "evidence_id": "ocean-c-selfdisc",
+            "label": "Conscientiousness · Restraint & Pacing",
+            "summary": "Excels at sprints; sustainable daily pacing remains an active growth edge.",
+            "confidence": "moderate",
+            "sample_count": 58,
+            "supporting_quotes": [
+              {
+                "quote": "Closed the laptop at 5:30 sharp three days running and woke up sharper.",
+                "entry_id": 872,
+                "source_type": "journal",
+                "entry_date": "2026-10-21",
+                "context_note": "Pacing pays measurable dividends."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Said yes to a side deliverable on Sunday night just to feel ahead of the week.",
+                "entry_id": 499,
+                "source_type": "journal",
+                "entry_date": "2024-12-01",
+                "context_note": "Classic over-committing reflex."
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "evidence_id": "ocean-c",
+        "label": "Big Five · Conscientiousness",
+        "summary": "High drive and structure moderated by periodic all-or-nothing pacing swings.",
+        "confidence": "high",
+        "sample_count": 144,
+        "supporting_quotes": [
+          {
+            "quote": "Small repeatable systems outperform heroic weekend pushes every single quarter.",
+            "entry_id": 914,
+            "source_type": "book",
+            "entry_date": null,
+            "title": "Steady Craft (Synthetic Notes)",
+            "context_note": "Core principle repeatedly underlined."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Three late nights in a row broke the exact morning routine I swore I'd protect.",
+            "entry_id": 468,
+            "source_type": "journal",
+            "entry_date": "2024-10-08",
+            "context_note": "Sprint culture occasionally erodes structure."
+          }
+        ]
+      }
+    },
+    {
+      "code": "E",
+      "name": "Extraversion",
+      "score": 44,
+      "min_score": 26,
+      "max_score": 66,
+      "confidence": "high",
+      "summary": "Selective ambivert pattern: drained by noisy broad networking, energized by candid 1:1 and small-group depth.",
+      "facets": [
+        {
+          "id": "e-warmth",
+          "name": "Relational Depth",
+          "score": 62,
+          "confidence": "high",
+          "evidence": {
+            "evidence_id": "ocean-e-warmth",
+            "label": "Extraversion · Relational Depth",
+            "summary": "Values honest, unhurried conversations with close peers over broad acquaintance circles.",
+            "confidence": "high",
+            "sample_count": 68,
+            "supporting_quotes": [
+              {
+                "quote": "One real conversation with Maya beats ten surface-level industry mixers.",
+                "entry_id": 360,
+                "source_type": "journal",
+                "entry_date": "2023-08-12",
+                "context_note": "Consistent preference for high-trust depth."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Avoided calling Devon back for a week because I didn't want to seem needy.",
+                "entry_id": 584,
+                "source_type": "therapy",
+                "entry_date": "2025-03-20",
+                "context_note": "Self-reliance sometimes blocks closeness."
+              }
+            ]
+          }
+        },
+        {
+          "id": "e-assert",
+          "name": "Assertiveness",
+          "score": 51,
+          "confidence": "moderate",
+          "evidence": {
+            "evidence_id": "ocean-e-assert",
+            "label": "Extraversion · Assertiveness",
+            "summary": "Direct in written specs and prepared reviews; softer during impromptu emotional conflict.",
+            "confidence": "moderate",
+            "sample_count": 43,
+            "supporting_quotes": [
+              {
+                "quote": "Put my clear recommendation at the top of the memo instead of hedging for three paragraphs.",
+                "entry_id": 827,
+                "source_type": "journal",
+                "entry_date": "2026-06-29",
+                "context_note": "Growing directness in professional writing."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Said 'either way works' in the meeting even though I strongly preferred option B.",
+                "entry_id": 655,
+                "source_type": "journal",
+                "entry_date": "2025-08-11",
+                "context_note": "Deference spike under live tension."
+              }
+            ]
+          }
+        },
+        {
+          "id": "e-stim",
+          "name": "Stimulation Seeking",
+          "score": 28,
+          "confidence": "emerging",
+          "evidence": {
+            "evidence_id": "ocean-e-stim",
+            "label": "Extraversion · Stimulation Seeking",
+            "summary": "Low craving for crowded, fast-paced social buzz; calmer environments produce better mood.",
+            "confidence": "emerging",
+            "sample_count": 29,
+            "supporting_quotes": [
+              {
+                "quote": "Left the loud conference happy hour after 40 minutes and never regretted it.",
+                "entry_id": 771,
+                "source_type": "journal",
+                "entry_date": "2026-03-17",
+                "context_note": "Clear sensory boundary."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Spontaneous weekend road trip to the coast felt wildly energizing.",
+                "entry_id": 698,
+                "source_type": "journal",
+                "entry_date": "2025-10-04",
+                "context_note": "Novelty with trusted people boosts energy."
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "evidence_id": "ocean-e",
+        "label": "Big Five · Extraversion",
+        "summary": "Moderate-low overall score driven by environment selectivity rather than social disinterest.",
+        "confidence": "high",
+        "sample_count": 115,
+        "supporting_quotes": [
+          {
+            "quote": "I'm not shy; I'm selective about noise.",
+            "entry_id": 706,
+            "source_type": "reflection",
+            "entry_date": null,
+            "title": "annual_reset_2025",
+            "context_note": "Concise self-summary corroborated across entries."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Led the full-day workshop and felt unusually buoyant afterward.",
+            "entry_id": 850,
+            "source_type": "journal",
+            "entry_date": "2026-09-29",
+            "context_note": "Structured leadership energizes more than small talk."
+          }
+        ]
+      }
+    },
+    {
+      "code": "A",
+      "name": "Agreeableness",
+      "score": 66,
+      "min_score": 49,
+      "max_score": 78,
+      "confidence": "moderate",
+      "summary": "Thoughtful and cooperative, with an ongoing practice of replacing automatic accommodation with honest boundaries.",
+      "facets": [
+        {
+          "id": "a-empathy",
+          "name": "Perspective-Taking",
+          "score": 76,
+          "confidence": "high",
+          "evidence": {
+            "evidence_id": "ocean-a-empathy",
+            "label": "Agreeableness · Perspective-Taking",
+            "summary": "Frequently considers the other person's constraints and backstory during disagreements.",
+            "confidence": "high",
+            "sample_count": 62,
+            "supporting_quotes": [
+              {
+                "quote": "Once I remembered how overloaded their quarter was, my frustration dropped in half.",
+                "entry_id": 612,
+                "source_type": "journal",
+                "entry_date": "2025-04-21",
+                "context_note": "Rapid reframing via empathy."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Ranted for two pages before realizing I hadn't asked what they actually meant.",
+                "entry_id": 444,
+                "source_type": "journal",
+                "entry_date": "2024-09-09",
+                "context_note": "Fatigue temporarily narrows perspective."
+              }
+            ]
+          }
+        },
+        {
+          "id": "a-bounds",
+          "name": "Candor vs. Pleasing",
+          "score": 52,
+          "confidence": "moderate",
+          "evidence": {
+            "evidence_id": "ocean-a-bounds",
+            "label": "Agreeableness · Candor vs. Pleasing",
+            "summary": "Tendency to absorb friction quietly before speaking up directly.",
+            "confidence": "moderate",
+            "sample_count": 47,
+            "supporting_quotes": [
+              {
+                "quote": "Softened the deadline pushback so much that nobody realized it was actually a no.",
+                "entry_id": 549,
+                "source_type": "therapy",
+                "entry_date": "2025-02-26",
+                "context_note": "Over-accommodation blurs boundaries."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Told the stakeholder plainly that we could ship A or B this sprint, not both.",
+                "entry_id": 893,
+                "source_type": "journal",
+                "entry_date": "2026-11-19",
+                "context_note": "Direct boundary held cleanly."
+              }
+            ]
+          }
+        },
+        {
+          "id": "a-trust",
+          "name": "Baseline Trust",
+          "score": 68,
+          "confidence": "emerging",
+          "evidence": {
+            "evidence_id": "ocean-a-trust",
+            "label": "Agreeableness · Baseline Trust",
+            "summary": "Assumes good intent in close collaborators; cautious with unvetted commitments.",
+            "confidence": "emerging",
+            "sample_count": 24,
+            "supporting_quotes": [
+              {
+                "quote": "Defaulting to curiosity instead of suspicion makes working with the Northstar group effortless.",
+                "entry_id": 790,
+                "source_type": "journal",
+                "entry_date": "2026-04-14",
+                "context_note": "Constructive relational trust."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Kept checking the shared doc myself instead of trusting the handoff.",
+                "entry_id": 674,
+                "source_type": "journal",
+                "entry_date": "2025-09-02",
+                "context_note": "Stress temporarily lowers trust in delegation."
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "evidence_id": "ocean-a",
+        "label": "Big Five · Agreeableness",
+        "summary": "Warm, cooperative stance balanced by recent boundary experiments.",
+        "confidence": "moderate",
+        "sample_count": 94,
+        "supporting_quotes": [
+          {
+            "quote": "Kindness with vague limits quietly breeds resentment.",
+            "entry_id": 918,
+            "source_type": "book",
+            "entry_date": null,
+            "title": "Clear Boundaries (Synthetic Notes)",
+            "context_note": "Key takeaway mirrored in therapy themes."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Was curt with my brother on the phone simply because I hadn't eaten or paused all day.",
+            "entry_id": 638,
+            "source_type": "journal",
+            "entry_date": "2025-06-15",
+            "context_note": "Physical depletion triggers bluntness."
+          }
+        ]
+      }
+    },
+    {
+      "code": "N",
+      "name": "Emotional Volatility",
+      "score": 48,
+      "min_score": 28,
+      "max_score": 71,
+      "confidence": "high",
+      "summary": "Moderate baseline reactivity that spikes visibly under sleep debt and ambiguous expectations, then recovers quickly once named.",
+      "facets": [
+        {
+          "id": "n-worry",
+          "name": "Anticipatory Worry",
+          "score": 56,
+          "confidence": "high",
+          "evidence": {
+            "evidence_id": "ocean-n-worry",
+            "label": "Emotional Volatility · Anticipatory Worry",
+            "summary": "Pre-event rumination clusters around ambiguous stakes and declines sharply once action starts.",
+            "confidence": "high",
+            "sample_count": 79,
+            "supporting_quotes": [
+              {
+                "quote": "Replayed worst-case launch glitches for two nights; actual rollout took twenty boring minutes.",
+                "entry_id": 593,
+                "source_type": "journal",
+                "entry_date": "2025-03-31",
+                "context_note": "Classic worry-vs-reality delta."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Handled the surprise outage calmly with zero spiral—just stepped through the checklist.",
+                "entry_id": 880,
+                "source_type": "journal",
+                "entry_date": "2026-10-30",
+                "context_note": "Real crises often trigger steadier focus than hypothetical ones."
+              }
+            ]
+          }
+        },
+        {
+          "id": "n-crit",
+          "name": "Self-Criticism",
+          "score": 54,
+          "confidence": "high",
+          "evidence": {
+            "evidence_id": "ocean-n-crit",
+            "label": "Emotional Volatility · Self-Criticism",
+            "summary": "Dry humor often softens high internal standards, though absolutist words spike during tired weeks.",
+            "confidence": "high",
+            "sample_count": 66,
+            "supporting_quotes": [
+              {
+                "quote": "Funny how I forgive a teammate instantly and audit myself for an entire weekend.",
+                "entry_id": 399,
+                "source_type": "therapy",
+                "entry_date": "2024-05-16",
+                "context_note": "Asymmetric standard between self and others."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Shipped an imperfect draft and laughed off the typo. Moving on felt great.",
+                "entry_id": 897,
+                "source_type": "journal",
+                "entry_date": "2026-12-03",
+                "context_note": "Increasing self-compassion on small slips."
+              }
+            ]
+          }
+        },
+        {
+          "id": "n-recov",
+          "name": "Post-Stress Recovery",
+          "score": 34,
+          "confidence": "moderate",
+          "evidence": {
+            "evidence_id": "ocean-n-recov",
+            "label": "Emotional Volatility · Bounce-Back Friction",
+            "summary": "Lower score indicates quicker rebound once a tension is written down or named aloud.",
+            "confidence": "moderate",
+            "sample_count": 41,
+            "supporting_quotes": [
+              {
+                "quote": "Writing the messy version for ten minutes completely reset the afternoon.",
+                "entry_id": 719,
+                "source_type": "journal",
+                "entry_date": "2025-11-28",
+                "context_note": "Journaling acts as an effective down-regulator."
+              }
+            ],
+            "counter_evidence_quotes": [
+              {
+                "quote": "Still felt prickly three days after the feedback call despite writing about it twice.",
+                "entry_id": 647,
+                "source_type": "journal",
+                "entry_date": "2025-07-14",
+                "context_note": "Identity-linked feedback lingers longer."
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "evidence_id": "ocean-n",
+        "label": "Big Five · Emotional Volatility",
+        "summary": "Situation-sensitive stress spikes offset by steady journaling recovery.",
+        "confidence": "high",
+        "sample_count": 132,
+        "supporting_quotes": [
+          {
+            "quote": "Naming the feeling takes half the electricity out of it.",
+            "entry_id": 710,
+            "source_type": "reflection",
+            "entry_date": null,
+            "title": "annual_reset_2025",
+            "context_note": "Reflective awareness moderates volatility."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Three straight weeks of calm, steady energy with almost no anxious entries.",
+            "entry_id": 832,
+            "source_type": "journal",
+            "entry_date": "2026-07-08",
+            "context_note": "Low-volatility baseline when sleep is intact."
+          }
+        ]
+      }
+    }
+  ],
+  "cross_source_deltas": [
+    {
+      "id": "delta-rest-permission",
+      "dimension": "Permission to Rest Without Guilt",
+      "scores_by_source": {
+        "journal": 34,
+        "therapy": 48,
+        "reflection": 71,
+        "book": 88
+      },
+      "tension_summary": "54-point aspiration gap: book notes strongly endorse unhurried rest, while day-to-day journals still treat downtime as something to earn.",
+      "evidence": {
+        "evidence_id": "delta-rest-permission",
+        "label": "Cross-Source Gap · Rest Permission",
+        "summary": "Clear lag between intellectual endorsement (books/reflections) and embodied daily habit (journals).",
+        "confidence": "high",
+        "sample_count": 82,
+        "supporting_quotes": [
+          {
+            "quote": "Stop tying self-worth to inbox zero or weekly velocity.",
+            "entry_id": 910,
+            "source_type": "book",
+            "entry_date": null,
+            "title": "Quiet Leverage (Synthetic Notes)",
+            "context_note": "Book ideal scores high on guilt-free rest."
+          },
+          {
+            "quote": "Took Saturday off and still caught myself mentally refactoring the roadmap during lunch.",
+            "entry_id": 681,
+            "source_type": "journal",
+            "entry_date": "2025-09-20",
+            "context_note": "Daily lived pattern lags the stated value."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Spent an entire Sunday baking sourdough and reading fiction with zero guilt.",
+            "entry_id": 878,
+            "source_type": "journal",
+            "entry_date": "2026-10-25",
+            "context_note": "Gap shows signs of narrowing in late 2026."
+          }
+        ]
+      }
+    },
+    {
+      "id": "delta-asking-early",
+      "dimension": "Asking for Help Before Overload",
+      "scores_by_source": {
+        "journal": 31,
+        "therapy": 66,
+        "reflection": 58,
+        "book": 74
+      },
+      "tension_summary": "43-point gap: therapy sessions articulate early delegation clearly, yet raw journals show solo grinding until friction peaks.",
+      "evidence": {
+        "evidence_id": "delta-asking-early",
+        "label": "Cross-Source Gap · Asking Early",
+        "summary": "Intellectual insight formed in therapy takes months to translate into real-time requests.",
+        "confidence": "high",
+        "sample_count": 63,
+        "supporting_quotes": [
+          {
+            "quote": "Goal for Q2: ask for feedback at 40% done instead of polishing to 95% alone.",
+            "entry_id": 540,
+            "source_type": "therapy",
+            "entry_date": "2025-02-19",
+            "context_note": "Therapy commitment."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Flagged the blocker Tuesday morning before it turned into a Friday crisis.",
+            "entry_id": 869,
+            "source_type": "journal",
+            "entry_date": "2026-10-13",
+            "context_note": "Successful transfer of the therapy skill."
+          }
+        ]
+      }
+    },
+    {
+      "id": "delta-self-compassion",
+      "dimension": "Warmth Toward Own Mistakes",
+      "scores_by_source": {
+        "journal": 44,
+        "therapy": 61,
+        "reflection": 69,
+        "book": 81
+      },
+      "tension_summary": "37-point gap between reflective tone and in-the-moment self-critique after small errors.",
+      "evidence": {
+        "evidence_id": "delta-self-compassion",
+        "label": "Cross-Source Gap · Self-Compassion",
+        "summary": "Annual letters read like a kind mentor; weekday entries tighten noticeably during deadline weeks.",
+        "confidence": "moderate",
+        "sample_count": 59,
+        "supporting_quotes": [
+          {
+            "quote": "You learned more from that clunky launch than three smooth ones—be decent to yourself.",
+            "entry_id": 705,
+            "source_type": "reflection",
+            "entry_date": null,
+            "title": "annual_reset_2025",
+            "context_note": "Compassionate retrospective voice."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Caught myself spiraling over a missed line and swapped in the advice I'd give Maya.",
+            "entry_id": 884,
+            "source_type": "journal",
+            "entry_date": "2026-11-02",
+            "context_note": "Mid-week tone is catching up."
+          }
+        ]
+      }
+    },
+    {
+      "id": "delta-clarity-brevity",
+      "dimension": "Directness & Concise Boundaries",
+      "scores_by_source": {
+        "journal": 58,
+        "therapy": 63,
+        "reflection": 68,
+        "book": 72
+      },
+      "tension_summary": "Narrow 14-point alignment: one of the strongest areas where stated values and daily execution already reinforce each other.",
+      "evidence": {
+        "evidence_id": "delta-clarity-brevity",
+        "label": "Cross-Source Alignment · Directness",
+        "summary": "Values and day-to-day behavior converge tightly around clear written communication.",
+        "confidence": "high",
+        "sample_count": 54,
+        "supporting_quotes": [
+          {
+            "quote": "Two clear paragraphs beat a polite six-paragraph hedge every time.",
+            "entry_id": 920,
+            "source_type": "book",
+            "entry_date": null,
+            "title": "Plain Signal (Synthetic Notes)",
+            "context_note": "Aligned across all four sources."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Rewrote the decline email four times trying to make 'no' sound like 'maybe later'.",
+            "entry_id": 692,
+            "source_type": "journal",
+            "entry_date": "2025-10-01",
+            "context_note": "Residual hesitation around personal declines."
+          }
+        ]
+      }
+    }
+  ],
+  "telemetry_strip": [
+    {
+      "id": "i_ratio",
+      "label": "First-Person Focus (I-Ratio)",
+      "unit": "%",
+      "current_display": "6.8%",
+      "baseline_mean": 7.6,
+      "delta_label": "-0.8 pts vs 3yr mean",
+      "points": [
+        { "period": "2024-Q1", "value": 8.4 },
+        { "period": "2024-Q2", "value": 8.1 },
+        { "period": "2024-Q3", "value": 8.9 },
+        { "period": "2024-Q4", "value": 7.8 },
+        { "period": "2025-Q1", "value": 7.6 },
+        { "period": "2025-Q2", "value": 7.9 },
+        { "period": "2025-Q3", "value": 7.4 },
+        { "period": "2025-Q4", "value": 7.1 },
+        { "period": "2026-Q1", "value": 7.0 },
+        { "period": "2026-Q2", "value": 7.3 },
+        { "period": "2026-Q3", "value": 6.9 },
+        { "period": "2026-Q4", "value": 6.8 }
+      ],
+      "annotations": [
+        { "period": "2024-Q3", "label": "Peak self-focus", "direction": "high" },
+        { "period": "2026-Q4", "label": "Lowest I-ratio", "direction": "low" }
+      ],
+      "evidence": {
+        "evidence_id": "telemetry-i_ratio",
+        "label": "Telemetry · First-Person I-Ratio",
+        "summary": "Gradual shift from inward rumination (2024-Q3 peak) toward more outward, project- and relationship-anchored phrasing.",
+        "confidence": "high",
+        "sample_count": 324,
+        "supporting_quotes": [
+          {
+            "quote": "Feeling more curious about how the team works than policing my own mood every hour.",
+            "entry_id": 895,
+            "source_type": "journal",
+            "entry_date": "2026-11-24",
+            "context_note": "Matches declining I-ratio trend."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "I keep checking whether I'm overthinking how I sound before I even walk in.",
+            "entry_id": 438,
+            "source_type": "journal",
+            "entry_date": "2024-08-19",
+            "context_note": "Taken from the 2024-Q3 self-focus peak."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hedge_density",
+      "label": "Hedge Density",
+      "unit": "%",
+      "current_display": "1.12%",
+      "baseline_mean": 1.48,
+      "delta_label": "-0.36 pts vs 3yr mean",
+      "points": [
+        { "period": "2024-Q1", "value": 1.72 },
+        { "period": "2024-Q2", "value": 1.88 },
+        { "period": "2024-Q3", "value": 1.65 },
+        { "period": "2024-Q4", "value": 1.54 },
+        { "period": "2025-Q1", "value": 1.49 },
+        { "period": "2025-Q2", "value": 1.41 },
+        { "period": "2025-Q3", "value": 1.38 },
+        { "period": "2025-Q4", "value": 1.44 },
+        { "period": "2026-Q1", "value": 1.29 },
+        { "period": "2026-Q2", "value": 1.22 },
+        { "period": "2026-Q3", "value": 1.19 },
+        { "period": "2026-Q4", "value": 1.12 }
+      ],
+      "annotations": [
+        { "period": "2024-Q2", "label": "Scope uncertainty", "direction": "high" }
+      ],
+      "evidence": {
+        "evidence_id": "telemetry-hedge_density",
+        "label": "Telemetry · Hedge Density",
+        "summary": "Consistent drop in tentative hedges ('maybe', 'sort of', 'should') mirrors firmer decision framing.",
+        "confidence": "high",
+        "sample_count": 324,
+        "supporting_quotes": [
+          {
+            "quote": "Picking one direction for 30 days instead of keeping five options warm.",
+            "entry_id": 859,
+            "source_type": "journal",
+            "entry_date": "2026-10-04",
+            "context_note": "Lower hedging aligns with clearer commitment."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Maybe I should sort of reconsider whether the spring move makes sense, I guess.",
+            "entry_id": 388,
+            "source_type": "journal",
+            "entry_date": "2024-04-28",
+            "context_note": "Cluster of hedges during 2024-Q2 peak."
+          }
+        ]
+      }
+    },
+    {
+      "id": "absolute_words",
+      "label": "Absolute Words",
+      "unit": "%",
+      "current_display": "0.74%",
+      "baseline_mean": 0.91,
+      "delta_label": "-0.17 pts vs 3yr mean",
+      "points": [
+        { "period": "2024-Q1", "value": 0.96 },
+        { "period": "2024-Q2", "value": 1.05 },
+        { "period": "2024-Q3", "value": 1.24 },
+        { "period": "2024-Q4", "value": 0.92 },
+        { "period": "2025-Q1", "value": 0.85 },
+        { "period": "2025-Q2", "value": 0.88 },
+        { "period": "2025-Q3", "value": 0.91 },
+        { "period": "2025-Q4", "value": 0.84 },
+        { "period": "2026-Q1", "value": 0.82 },
+        { "period": "2026-Q2", "value": 0.77 },
+        { "period": "2026-Q3", "value": 0.89 },
+        { "period": "2026-Q4", "value": 0.74 }
+      ],
+      "annotations": [
+        { "period": "2024-Q3", "label": "All-or-nothing spike", "direction": "high" }
+      ],
+      "evidence": {
+        "evidence_id": "telemetry-absolute_words",
+        "label": "Telemetry · Absolute Words",
+        "summary": "All-or-nothing phrasing ('always', 'never', 'nothing', 'everything') tracks closely with sleep-debt weeks.",
+        "confidence": "moderate",
+        "sample_count": 324,
+        "supporting_quotes": [
+          {
+            "quote": "Nothing ever feels finished when every week starts behind schedule.",
+            "entry_id": 441,
+            "source_type": "journal",
+            "entry_date": "2024-08-22",
+            "context_note": "Example from the 2024-Q3 absolutist spike."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Today was mixed—two wins, one awkward stall—and that's completely normal.",
+            "entry_id": 901,
+            "source_type": "journal",
+            "entry_date": "2026-12-08",
+            "context_note": "Nuanced, non-binary appraisal."
+          }
+        ]
+      }
+    },
+    {
+      "id": "temporal_net",
+      "label": "Temporal Focus (Future − Past)",
+      "unit": "net %",
+      "current_display": "+8.0%",
+      "baseline_mean": 14.5,
+      "delta_label": "-6.5 pts vs 3yr mean",
+      "points": [
+        { "period": "2024-Q1", "value": 24 },
+        { "period": "2024-Q2", "value": 22 },
+        { "period": "2024-Q3", "value": 12 },
+        { "period": "2024-Q4", "value": 4 },
+        { "period": "2025-Q1", "value": 28 },
+        { "period": "2025-Q2", "value": 19 },
+        { "period": "2025-Q3", "value": 14 },
+        { "period": "2025-Q4", "value": -2 },
+        { "period": "2026-Q1", "value": 21 },
+        { "period": "2026-Q2", "value": 16 },
+        { "period": "2026-Q3", "value": 8 },
+        { "period": "2026-Q4", "value": 8 }
+      ],
+      "annotations": [
+        { "period": "2025-Q1", "label": "Q1 planning surge", "direction": "high" },
+        { "period": "2025-Q4", "label": "Year-end review", "direction": "low" }
+      ],
+      "evidence": {
+        "evidence_id": "telemetry-temporal_net",
+        "label": "Telemetry · Temporal Focus Net",
+        "summary": "Predictable annual rhythm: forward-looking Q1 goal surges tapering into retrospective Q4 integration.",
+        "confidence": "high",
+        "sample_count": 324,
+        "supporting_quotes": [
+          {
+            "quote": "Mapping Q1 milestones made the whole year feel navigable again.",
+            "entry_id": 506,
+            "source_type": "journal",
+            "entry_date": "2025-01-06",
+            "context_note": "Reflects Q1 forward skew."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Looking back at the spring notes, most of my big worries quietly dissolved.",
+            "entry_id": 725,
+            "source_type": "journal",
+            "entry_date": "2025-12-18",
+            "context_note": "Seasonal Q4 retrospective turn."
+          }
+        ]
+      }
+    },
+    {
+      "id": "word_cadence",
+      "label": "Archive Cadence",
+      "unit": "w/qtr",
+      "current_display": "11,400w",
+      "baseline_mean": 10350,
+      "delta_label": "+1,050w vs 3yr mean",
+      "points": [
+        { "period": "2024-Q1", "value": 9800 },
+        { "period": "2024-Q2", "value": 10400 },
+        { "period": "2024-Q3", "value": 13900 },
+        { "period": "2024-Q4", "value": 9100 },
+        { "period": "2025-Q1", "value": 10200 },
+        { "period": "2025-Q2", "value": 9600 },
+        { "period": "2025-Q3", "value": 8900 },
+        { "period": "2025-Q4", "value": 11200 },
+        { "period": "2026-Q1", "value": 10600 },
+        { "period": "2026-Q2", "value": 9500 },
+        { "period": "2026-Q3", "value": 9600 },
+        { "period": "2026-Q4", "value": 11400 }
+      ],
+      "annotations": [
+        { "period": "2024-Q3", "label": "High-processing sprint", "direction": "high" }
+      ],
+      "evidence": {
+        "evidence_id": "telemetry-word_cadence",
+        "label": "Telemetry · Archive Cadence",
+        "summary": "Writing volume surges reliably during career transitions and stays steady around ~10k words/quarter otherwise.",
+        "confidence": "high",
+        "sample_count": 324,
+        "supporting_quotes": [
+          {
+            "quote": "Long entries are basically my pressure valve when plans feel fuzzy.",
+            "entry_id": 447,
+            "source_type": "journal",
+            "entry_date": "2024-09-11",
+            "context_note": "Explains 2024-Q3 volume spike."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Short five-line check-in today—nothing heavy to untangle.",
+            "entry_id": 660,
+            "source_type": "journal",
+            "entry_date": "2025-08-29",
+            "context_note": "Lower word counts often signal calm stability."
+          }
+        ]
+      }
+    }
+  ],
+  "operating_manual": {
+    "energy_recharge_triggers": [
+      {
+        "headline": "Protected Morning Maker Blocks",
+        "detail": "Zero-meeting mornings with a single clear creative target yield the sharpest mood and lowest afternoon friction.",
+        "evidence": {
+          "evidence_id": "manual-energy-1",
+          "label": "Energy · Protected Morning Blocks",
+          "summary": "Consistently linked to positive valence and lower hedge density.",
+          "confidence": "high",
+          "sample_count": 52,
+          "supporting_quotes": [
+            {
+              "quote": "Two uninterrupted hours before email set the tone for the entire day.",
+              "entry_id": 820,
+              "source_type": "journal",
+              "entry_date": "2026-06-12",
+              "context_note": "Recurring peak-energy pattern."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Got stuck spinning on an undefined problem alone—should have paired at 9:30.",
+              "entry_id": 608,
+              "source_type": "journal",
+              "entry_date": "2025-04-10",
+              "context_note": "Works best when the morning target is concrete."
+            }
+          ]
+        }
+      },
+      {
+        "headline": "Unscripted 1:1 Walks",
+        "detail": "Outdoor conversations with one trusted peer restore clarity faster than solo rumination.",
+        "evidence": {
+          "evidence_id": "manual-energy-2",
+          "label": "Energy · Unscripted 1:1 Walks",
+          "summary": "Blends light movement with relational depth.",
+          "confidence": "high",
+          "sample_count": 37,
+          "supporting_quotes": [
+            {
+              "quote": "Walked the river loop with Maya and untangled three weeks of hesitation in forty minutes.",
+              "entry_id": 861,
+              "source_type": "journal",
+              "entry_date": "2026-10-06",
+              "context_note": "High-efficiency clarity trigger."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Skipped the walk because I felt too behind; stayed tense until dinner.",
+              "entry_id": 576,
+              "source_type": "journal",
+              "entry_date": "2025-03-11",
+              "context_note": "Often skipped right when most helpful."
+            }
+          ]
+        }
+      },
+      {
+        "headline": "Offline Physical Crafts",
+        "detail": "Tactile, finishable tasks (cooking, trail hikes, woodworking) quiet over-planning cleanly.",
+        "evidence": {
+          "evidence_id": "manual-energy-3",
+          "label": "Energy · Offline Physical Crafts",
+          "summary": "Provides clean completion cues without screen fatigue.",
+          "confidence": "moderate",
+          "sample_count": 28,
+          "supporting_quotes": [
+            {
+              "quote": "Spent two hours fixing the shed latch; brain felt completely rinsed afterward.",
+              "entry_id": 782,
+              "source_type": "journal",
+              "entry_date": "2026-04-03",
+              "context_note": "Immediate tactile closure."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Turned the kitchen project into a timing stress test by inviting people over too early.",
+              "entry_id": 629,
+              "source_type": "journal",
+              "entry_date": "2025-05-24",
+              "context_note": "External deadline pressure neutralizes rest."
+            }
+          ]
+        }
+      }
+    ],
+    "early_warning_signs": [
+      {
+        "headline": "Spike in 'Always / Never / Nothing'",
+        "detail": "Absolutist language jumps 25–40% in the week preceding irritable or burned-out entries.",
+        "evidence": {
+          "evidence_id": "manual-warn-1",
+          "label": "Warning · Absolutist Language Spike",
+          "summary": "Leading linguistic indicator of narrowed cognitive bandwidth.",
+          "confidence": "high",
+          "sample_count": 46,
+          "supporting_quotes": [
+            {
+              "quote": "Feels like nothing ever stays settled for more than a week.",
+              "entry_id": 440,
+              "source_type": "journal",
+              "entry_date": "2024-08-21",
+              "context_note": "Pre-burnout marker."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Used 'never' jokingly while roasting my own terrible coffee pour.",
+              "entry_id": 763,
+              "source_type": "journal",
+              "entry_date": "2026-02-28",
+              "context_note": "Sarcastic exaggeration can mimic stress."
+            }
+          ]
+        }
+      },
+      {
+        "headline": "Re-Designing Systems Instead of Executing",
+        "detail": "Over-tuning note templates and productivity tools appears when the real task feels ambiguous or exposed.",
+        "evidence": {
+          "evidence_id": "manual-warn-2",
+          "label": "Warning · Meta-Tooling Drift",
+          "summary": "Productive-looking procrastination during uncertain milestones.",
+          "confidence": "high",
+          "sample_count": 39,
+          "supporting_quotes": [
+            {
+              "quote": "Spent three hours color-coding the project tracker instead of sending the one hard email.",
+              "entry_id": 558,
+              "source_type": "therapy",
+              "entry_date": "2025-03-01",
+              "context_note": "Classic avoidance signal."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "One clean hour automating the weekly report saved half a day every Friday.",
+              "entry_id": 811,
+              "source_type": "journal",
+              "entry_date": "2026-05-29",
+              "context_note": "Bounded system-building can be genuinely high-leverage."
+            }
+          ]
+        }
+      },
+      {
+        "headline": "Late-Night Rehearsal Loops",
+        "detail": "Drafting multi-paragraph hypothetical conversations after 10pm correlates strongly with next-day fatigue.",
+        "evidence": {
+          "evidence_id": "manual-warn-3",
+          "label": "Warning · Late-Night Rehearsals",
+          "summary": "Pre-emptive problem solving drains sleep without improving outcomes.",
+          "confidence": "moderate",
+          "sample_count": 33,
+          "supporting_quotes": [
+            {
+              "quote": "Wrote four possible scripts for tomorrow's review at 11:30pm and barely slept.",
+              "entry_id": 495,
+              "source_type": "journal",
+              "entry_date": "2024-11-26",
+              "context_note": "High cognitive cost, low marginal value."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Three bullet points at 4pm closed the mental loop cleanly before dinner.",
+              "entry_id": 875,
+              "source_type": "journal",
+              "entry_date": "2026-10-23",
+              "context_note": "Earlier time-boxing preserves sleep."
+            }
+          ]
+        }
+      }
+    ],
+    "high_leverage_environments": [
+      {
+        "headline": "Small, High-Trust Builder Teams",
+        "detail": "Teams of 3–6 candid peers working in weekly written demos amplify both output and warmth.",
+        "evidence": {
+          "evidence_id": "manual-env-1",
+          "label": "Environment · Small Builder Teams",
+          "summary": "Highest sustained valence across professional entries.",
+          "confidence": "high",
+          "sample_count": 61,
+          "supporting_quotes": [
+            {
+              "quote": "Working directly with Devon and the Northstar trio feels crisp, honest, and weirdly joyful.",
+              "entry_id": 838,
+              "source_type": "journal",
+              "entry_date": "2026-07-15",
+              "context_note": "Peak collaborative fit."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Felt friction when nobody owned final scope on the Harborline sprint.",
+              "entry_id": 686,
+              "source_type": "journal",
+              "entry_date": "2025-09-25",
+              "context_note": "Even small teams need explicit ownership."
+            }
+          ]
+        }
+      },
+      {
+        "headline": "Written-First Async Collaboration",
+        "detail": "Clear memos and concrete artifacts outperform sprawling live status meetings.",
+        "evidence": {
+          "evidence_id": "manual-env-2",
+          "label": "Environment · Written-First Async",
+          "summary": "Plays directly to analytical clarity and lower social noise.",
+          "confidence": "high",
+          "sample_count": 48,
+          "supporting_quotes": [
+            {
+              "quote": "Replacing the Monday sync with a one-page memo gave everyone three hours back.",
+              "entry_id": 804,
+              "source_type": "journal",
+              "entry_date": "2026-05-14",
+              "context_note": "Repeatable energy multiplier."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Two Slack threads went sideways where a five-minute voice call solved it instantly.",
+              "entry_id": 752,
+              "source_type": "journal",
+              "entry_date": "2026-02-09",
+              "context_note": "Emotionally charged topics still need voice."
+            }
+          ]
+        }
+      },
+      {
+        "headline": "Quiet Physical Workspace",
+        "detail": "Minimal visual clutter and natural daylight consistently lower baseline stress.",
+        "evidence": {
+          "evidence_id": "manual-env-3",
+          "label": "Environment · Quiet Workspace",
+          "summary": "Sensory calm directly supports sustained deep focus.",
+          "confidence": "moderate",
+          "sample_count": 26,
+          "supporting_quotes": [
+            {
+              "quote": "Cleared everything off the desk except a notebook and felt my shoulders drop an inch.",
+              "entry_id": 740,
+              "source_type": "journal",
+              "entry_date": "2026-01-11",
+              "context_note": "Fast, zero-cost state reset."
+            }
+          ],
+          "counter_evidence_quotes": [
+            {
+              "quote": "Crushed an entire chapter draft in a buzzing Portland coffee shop.",
+              "entry_id": 623,
+              "source_type": "journal",
+              "entry_date": "2025-05-10",
+              "context_note": "Anonymous ambient buzz differs from social interruption."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "id": "exp-draft-40",
+      "title": "Share Drafts at 40% Done",
+      "duration_days": 14,
+      "observed_pattern": "Cross-source gap of 43 pts between endorsing early delegation in therapy and solo polishing to 95% in daily journals.",
+      "hypothesis": "Exposing rough drafts early cuts anticipatory worry and eliminates late-week overload without sacrificing final quality.",
+      "action_to_try": "Twice per week, share one unfinished artifact labeled 'Rough v0.4 — looking for direction only' before polishing formatting.",
+      "signal_to_track": "Count of unblocked tasks + evening stress score in journal notes (target: drop in hedge density on draft days).",
+      "evidence": {
+        "evidence_id": "exp-draft-40",
+        "label": "Experiment 01 · Share at 40%",
+        "summary": "Directly tests the therapy-vs-journal delegation gap.",
+        "confidence": "high",
+        "sample_count": 63,
+        "supporting_quotes": [
+          {
+            "quote": "Sharing the unfinished Harborline roadmap with the Northstar team saved two weeks of second-guessing.",
+            "entry_id": 864,
+            "source_type": "journal",
+            "entry_date": "2026-10-09",
+            "context_note": "Prior natural proof point."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Shared an unframed brainstorm too early and spent the afternoon unwinding confusion.",
+            "entry_id": 519,
+            "source_type": "journal",
+            "entry_date": "2025-01-24",
+            "context_note": "Labeling what feedback you want prevents drift."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exp-body-before-matrix",
+      "title": "Two-Minute Somatic Check Before Analysis",
+      "duration_days": 14,
+      "observed_pattern": "Analytical framing sits in a narrow 19–33 band (stable trait), occasionally masking tension until late evening.",
+      "hypothesis": "Naming one physical sensation and one emotion before writing a pros/cons list reduces repetitive planning loops.",
+      "action_to_try": "Before opening any decision doc or spreadsheet, write two plain lines: 'Body cue: ... / Unedited feeling: ...'",
+      "signal_to_track": "Presence of physical/emotion descriptors and shorter post-10pm entries.",
+      "evidence": {
+        "evidence_id": "exp-body-before-matrix",
+        "label": "Experiment 02 · Somatic First",
+        "summary": "Targets the most rigid trait band without sacrificing analytical strength.",
+        "confidence": "high",
+        "sample_count": 44,
+        "supporting_quotes": [
+          {
+            "quote": "Skipped the pros/cons list and just noticed my jaw had been clenched since Tuesday.",
+            "entry_id": 889,
+            "source_type": "journal",
+            "entry_date": "2026-11-06",
+            "context_note": "Direct pilot example."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Sometimes the spreadsheet really is the fastest way to prove a fear isn't real.",
+            "entry_id": 640,
+            "source_type": "journal",
+            "entry_date": "2025-06-22",
+            "context_note": "Analysis stays useful right after the 2-minute check."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exp-scheduled-zero-goal",
+      "title": "One Zero-Goal Block Per Week",
+      "duration_days": 14,
+      "observed_pattern": "54-point gap between book ideals on rest (88) and lived journal permission to rest without guilt (34).",
+      "hypothesis": "Explicitly calendaring one 3-hour block with no measurable output lowers guilt spillover into Monday.",
+      "action_to_try": "Block two consecutive 3-hour weekend windows labeled 'No Output / No Optimization'—no reading trackers, no backlog.",
+      "signal_to_track": "Self-reported guilt cues during rest + Monday morning energy score.",
+      "evidence": {
+        "evidence_id": "exp-scheduled-zero-goal",
+        "label": "Experiment 03 · Zero-Goal Rest Block",
+        "summary": "Bridges the largest cross-source tension in the dossier.",
+        "confidence": "high",
+        "sample_count": 82,
+        "supporting_quotes": [
+          {
+            "quote": "Even my hobby reading feels suspiciously like a syllabus I need to finish by Sunday.",
+            "entry_id": 511,
+            "source_type": "journal",
+            "entry_date": "2025-01-12",
+            "context_note": "Clear baseline friction."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Spent an entire Sunday baking sourdough and reading fiction with zero guilt.",
+            "entry_id": 878,
+            "source_type": "journal",
+            "entry_date": "2026-10-25",
+            "context_note": "Confirms the state is reachable."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exp-4pm-loop-close",
+      "title": "4:30 PM Open-Loop Shutdown Note",
+      "duration_days": 14,
+      "observed_pattern": "Late-night rehearsal entries reliably spike during weeks with ambiguous next-day conversations.",
+      "hypothesis": "Parking unresolved predictions in 3 bullets before dinner prevents bedtime script-writing.",
+      "action_to_try": "At 4:30pm daily, jot down at most 3 pending worries plus one concrete next step for tomorrow, then close the notebook.",
+      "signal_to_track": "Count of entries written after 10pm and morning restedness notes.",
+      "evidence": {
+        "evidence_id": "exp-4pm-loop-close",
+        "label": "Experiment 04 · 4:30 PM Shutdown",
+        "summary": "Lowers late-evening cognitive overhang.",
+        "confidence": "moderate",
+        "sample_count": 33,
+        "supporting_quotes": [
+          {
+            "quote": "Three bullet points at 4pm closed the mental loop cleanly before dinner.",
+            "entry_id": 875,
+            "source_type": "journal",
+            "entry_date": "2026-10-23",
+            "context_note": "Directly observed success."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "A late Slack ping at 8pm reopened everything anyway.",
+            "entry_id": 690,
+            "source_type": "journal",
+            "entry_date": "2025-09-29",
+            "context_note": "Works best paired with evening notification quiet hours."
+          }
+        ]
+      }
+    }
+  ],
+  "blind_spot_prompts": [
+    {
+      "id": "prompt-joy-without-utility",
+      "theme": "Non-Instrumental Joy",
+      "blind_spot_signal": "Very few entries describe celebrating or enjoying an experience unrelated to growth, mastery, or recovery.",
+      "journaling_prompt": "What is one thing I enjoyed this month that made me neither more productive nor better rested—and what felt unfamiliar about leaving it unmeasured?",
+      "evidence": {
+        "evidence_id": "prompt-joy-without-utility",
+        "label": "Blind Spot · Non-Instrumental Joy",
+        "summary": "Low signal across all 4 modalities; play is rarely recorded unless framed as recovery.",
+        "confidence": "emerging",
+        "sample_count": 14,
+        "supporting_quotes": [
+          {
+            "quote": "Even my trip recap somehow turned into a bulleted lessons-learned memo.",
+            "entry_id": 616,
+            "source_type": "reflection",
+            "entry_date": null,
+            "title": "coast_trip_2025",
+            "context_note": "Pattern of converting pleasure into takeaway."
+          }
+        ],
+        "counter_evidence_quotes": []
+      }
+    },
+    {
+      "id": "prompt-quiet-wins",
+      "theme": "Under-Logged Everyday Wins",
+      "blind_spot_signal": "Writing volume jumps sharply during tension and drops during calm stretches, biasing the archive toward problems.",
+      "journaling_prompt": "On a calm, ordinary week with nothing to fix, what specifically is working well that I usually forget to record?",
+      "evidence": {
+        "evidence_id": "prompt-quiet-wins",
+        "label": "Blind Spot · Calm-Week Baseline",
+        "summary": "Reporting bias skews long entries toward friction rather than quiet competence.",
+        "confidence": "moderate",
+        "sample_count": 21,
+        "supporting_quotes": [
+          {
+            "quote": "Short five-line check-in today—nothing heavy to untangle.",
+            "entry_id": 660,
+            "source_type": "journal",
+            "entry_date": "2025-08-29",
+            "context_note": "Calm days receive far less detail."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Wrote a full gratitude page about an ordinary Thursday.",
+            "entry_id": 846,
+            "source_type": "journal",
+            "entry_date": "2026-09-22",
+            "context_note": "Occasional deliberate counterbalance."
+          }
+        ]
+      }
+    },
+    {
+      "id": "prompt-anger-signal",
+      "theme": "Direct Anger vs. Frustration",
+      "blind_spot_signal": "Entries frequently name 'frustration' or 'exhaustion', while clean first-person anger rarely appears directly.",
+      "journaling_prompt": "Where have I used 'frustrated' or 'tired' recently when the more accurate word was 'angry'—and what boundary was asking to be stated plainly?",
+      "evidence": {
+        "evidence_id": "prompt-anger-signal",
+        "label": "Blind Spot · Softened Anger",
+        "summary": "Low lexical frequency of anger words relative to fatigue and frustration.",
+        "confidence": "emerging",
+        "sample_count": 18,
+        "supporting_quotes": [
+          {
+            "quote": "Softened the deadline pushback so much that nobody realized it was actually a no.",
+            "entry_id": 549,
+            "source_type": "therapy",
+            "entry_date": "2025-02-26",
+            "context_note": "Related boundary softening pattern."
+          }
+        ],
+        "counter_evidence_quotes": [
+          {
+            "quote": "Actually wrote 'I'm annoyed and that's fair' instead of editing it down.",
+            "entry_id": 891,
+            "source_type": "journal",
+            "entry_date": "2026-11-11",
+            "context_note": "Early counter-example."
+          }
+        ]
+      }
+    },
+    {
+      "id": "prompt-receiving-support",
+      "theme": "Being Supported Without Reciprocating Immediately",
+      "blind_spot_signal": "Strong signal for offering clarity to peers; sparse reflection on simply receiving care or encouragement.",
+      "journaling_prompt": "When was the last time someone helped me out with zero expectation of return, and what happened inside me before I tried to repay the favor?",
+      "evidence": {
+        "evidence_id": "prompt-receiving-support",
+        "label": "Blind Spot · Receiving Support",
+        "summary": "Sparse reflections on accepting help without immediately balancing the ledger.",
+        "confidence": "emerging",
+        "sample_count": 11,
+        "supporting_quotes": [
+          {
+            "quote": "Felt oddly restless letting Devon cover the prep work even when I was swamped.",
+            "entry_id": 775,
+            "source_type": "journal",
+            "entry_date": "2026-03-26",
+            "context_note": "Discomfort receiving unreciprocated help."
+          }
+        ],
+        "counter_evidence_quotes": []
+      }
+    }
+  ]
+}

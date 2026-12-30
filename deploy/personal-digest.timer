@@ -1,0 +1,13 @@
+# Install:
+#   cp deploy/* ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now feedback-api.service personal-digest.timer
+
+[Unit]
+Description=Daily Personal Digest Push Timer
+
+[Timer]
+OnCalendar=*-*-* 08:30:00
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

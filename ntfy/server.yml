@@ -1,0 +1,3 @@
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "72h"
+# upstream-base-url intentionally omitted so zero pings leave the Tailscale network.

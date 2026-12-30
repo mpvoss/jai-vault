@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "google": {
+      "settings": {
+        "apiKey": "{env:GEMINI_API_KEY}"
+      }
+    }
+  },
+  "enabled_providers": ["google"],
+  "model": "google/gemini-helium",
+  "small_model": "google/gemini-3.8-flash",
+  "agent": {
+    "architect": {
+      "model": "google/gemini-4-carbon",
+      "description": "System design, SQLite schema, ingestion/chunking specs, security review",
+      "temperature": 0.2
+    },
+    "backend": {
+      "model": "google/gemini-helium",
+      "description": "Python scripts (PyMuPDF, dateutil, FastAPI, SQLite), unit tests, Docker config",
+      "temperature": 0.1
+    },
+    "frontend": {
+      "model": "google/gemini-3.8-flash",
+      "description": "Lightweight HTML/CSS/JS templates for the Tailscale feedback/context viewer",
+      "temperature": 0.3
+    }
+  }
+}

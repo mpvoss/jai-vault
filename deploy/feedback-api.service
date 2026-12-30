@@ -1,0 +1,19 @@
+# Install:
+#   cp deploy/* ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now feedback-api.service personal-digest.timer
+
+[Unit]
+Description=JAI Vault Tailscale Feedback & Context API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust if your checkout lives somewhere other than ~/jai-vault (or set PD_PROJECT_ROOT in .env).
+WorkingDirectory=%h/jai-vault
+EnvironmentFile=-%h/jai-vault/.env
+ExecStart=/usr/bin/env uv run pd-feedback-api
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

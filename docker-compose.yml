@@ -1,0 +1,14 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.11.0
+    container_name: jai-vault-ntfy
+    command:
+      - serve
+    environment:
+      - TZ=UTC
+    volumes:
+      - ./ntfy/server.yml:/etc/ntfy/server.yml:ro
+      - ./data/ntfy-cache:/var/cache/ntfy
+    ports:
+      - "${TAILSCALE_IP:-127.0.0.1}:${NTFY_PORT:-8082}:80"
+    restart: unless-stopped
