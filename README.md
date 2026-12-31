@@ -1,39 +1,67 @@
-# Personal Knowledge Digest & JAI Analytics — Operational Runbook
+# JAI Vault — Personal Knowledge Digest & Analytics
 
-Privacy-first pipeline to ingest PDF exports of personal journals, therapy notes, and book notes into an encrypted/restricted local SQLite vault (`data/vault.db`), extract verbatim highlights and longitudinal psychological metadata in a one-time/annual LLM batch pass, deliver zero-LLM daily Android digests over Tailscale via self-hosted `ntfy`, and explore multi-year patterns in the companion `~/projects/jai` webapp.
+Privacy-first pipeline to ingest **PDF, DOCX, and Obsidian Markdown (`.md`)** archives of personal journals, therapy notes, book notes, and reflections into a restricted local SQLite vault (`vault.db`, `chmod 600`), extract verbatim highlights and longitudinal psychological metadata in a single LLM batch pass (local **Ollama**, **AWS Bedrock ZDR**, or **OpenAI-compatible** endpoints), deliver zero-LLM daily Android digests over Tailscale via self-hosted `ntfy`, and explore multi-year patterns in the **JAI Vault** web app (with a built-in **Web Setup Wizard** and single-container Docker packaging).
+
+---
+
+## 0. Quick Start — Self-Hosted Docker & Web Setup Wizard
+
+Run the entire backend, React UI, and Web Setup Wizard in one container (`127.0.0.1:8000` by default, or `${TAILSCALE_IP}:8000` when set in `.env`):
+
+```bash
+cp .env.example .env
+chmod 600 .env
+mkdir -p data/raw data/vault
+
+# Drop .pdf, .docx, .md files or an entire Obsidian vault into data/raw/
+docker compose up -d --build
+# Optional profiles:
+#   docker compose --profile local-llm up -d --build      # adds containerized Ollama
+#   docker compose --profile notifications up -d --build  # adds self-hosted ntfy
+```
+
+Open **`http://127.0.0.1:8000`**:
+1. **Source Folders & Obsidian Routing:** Automatically detects `journals/`, `therapy/`, `books/`, `reflections/` (skipping missing/empty folders gracefully) plus nested Obsidian vault subtopic folders (ignoring `.obsidian/`, `.trash/`, `Templates/`, `Attachments/`, and `*.excalidraw.md`). Routing overrides are saved to `data/vault/ingest_config.json`—the mounted `/app/data/raw:ro` folder is never modified.
+2. **Provider Check & $0 Dry-Run Estimate:** Tests connectivity to `LLM_PROVIDER` (`ollama` | `bedrock` | `openai-compat`) and `EMBED_PROVIDER`, previews new vs. cached entries/chunks, and warns about image-only/scanned PDFs (`< 50` chars/page) or low disk space.
+3. **Background Pipeline & Progressive Unlock:** Runs `ingest -> preprocess -> embed -> profile` in the background with live progress, ETA, and safe cancellation. You can open `Home`, `Feed`, `Archive`, and `Ask` as soon as entries finish ingesting.
+
+*(CLI power-user mode remains available via `docker compose exec jai-vault uv run pd-ingest ...` or directly on the host with `uv run`.)*
 
 ---
 
 ## 1. Operational Architecture & Event Flows
 
-`data/vault.db` (SQLite in WAL mode, `chmod 600`) is the single shared state file. There is no message broker or external database daemon. Operationally, the system has **one on-demand batch pipeline** (run initially and once a year when adding new PDF exports) and **two local Tailscale services** (daily Android push/feedback + desktop visual analytics).
+`data/vault.db` (or `data/vault/vault.db` in Docker — SQLite in WAL mode, `chmod 600`) is the single shared state file. There is no message broker or external database daemon. Operationally, the system has **one on-demand batch pipeline** (run via the Web Setup Wizard or CLI) and **two local Tailscale services** (daily Android push/feedback + desktop/browser visual analytics).
 
 ```text
 ================================================================================
-FLOW A: INITIAL / ANNUAL ARCHIVE CRUNCH (Manual CLI — Idempotent at Every Step)
+FLOW A: INITIAL / ANNUAL ARCHIVE CRUNCH (Web Setup Wizard or CLI — Idempotent)
 ================================================================================
-[Drop PDFs into data/raw/{journals,therapy,books}/]
+[Drop PDFs / DOCX / Obsidian .md vault into data/raw/]
         |
         v
   1. uv run pd-ingest
-     - Parses PDFs via PyMuPDF (date headers for journals/therapy; bullet->title for books)
+     - Parses .pdf (PyMuPDF), .docx (python-docx), and Obsidian .md vaults
+     - Extracts YAML frontmatter, #tags, [[Wikilinks]], & folder breadcrumbs (0 LLM calls)
+     - Cleans Obsidian syntax before storage so verbatim quote checks remain exact
+     - Upserts edited single-file .md notes in place without duplicating entries
      - Computes 5 zero-LLM linguistic metrics (word_count, I-ratio, hedge_density, temporal_focus)
-     - Deduplicates by SHA-256 content_hash; prints date/merge sanity audit
+     - Deduplicates by SHA-256 content_hash; flags sparse/scanned PDFs & header anomalies
         |
         v
   2. uv run pd-preprocess
      - Chunks entries (~400-800 words with overlap), skips chunks already 'ok' in processed_chunks
-     - Calls AWS Bedrock Converse (temperature 0.15) ONLY on new chunks
+     - Passes Folder / Author Tags / Linked Notes context in the single chunk prompt (0 extra calls)
+     - Calls Ollama, AWS Bedrock Converse (ZDR), or OpenAI-compatible API ONLY on new chunks
      - Verifies quotes verbatim in Python; stores highlights + valence/energy/emotions/entities/loops
-     - (Optional: --retry-filtered against ephemeral RunPod vLLM if any chunks hit content filters)
         |
         v
   3. uv run pd-embed   (Phase 2 — Semantic Intelligence)
-     - Calls local Ollama (nomic-embed-text) ONLY on unembedded entries/highlights
+     - Calls local Ollama (nomic-embed-text) or Bedrock Titan ONLY on unembedded entries/highlights
      - Stores L2-normalized float32 vectors in embeddings table
         |
         v
-  [data/vault.db updated in-place; WAL mode makes new rows visible immediately]
+  [vault.db updated in-place; WAL mode makes new rows visible immediately]
 
 
 ================================================================================
@@ -63,15 +91,15 @@ FLOW B: UNATTENDED DAILY DIGEST & FEEDBACK LOOP (Zero LLM Cost)
 
 
 ================================================================================
-FLOW C: DESKTOP VISUAL EXPLORATION (~/projects/jai Webapp)
+FLOW C: DESKTOP VISUAL EXPLORATION (frontend/ + pd-jai-api)
 ================================================================================
-  [Browser: http://127.0.0.1:5173 or http://$TAILSCALE_IP:5173]
+  [Browser: http://127.0.0.1:8000 (Docker single-port) or http://127.0.0.1:5173 (dev)]
         |
         v
-  [Vite/React/Recharts Frontend in ~/projects/jai/frontend]
-        |  fetches /api/meta, /api/entries, /api/analytics/*
+  [Vite/React/MUI/Recharts Frontend in frontend/]
+        |  fetches /api/meta, /api/entries, /api/analytics/*, /api/setup/*
         v
-  [uv run pd-jai-api (:8005)] --> Queries data/vault.db (SQLite read-only mode)
+  [uv run pd-jai-api (:8005) / uvicorn src.jai_api:app (:8000)] --> Queries vault.db (?mode=ro)
 ```
 
 ---
@@ -114,12 +142,15 @@ NTFY_TOPIC=personal-digest
 JAI_PORT=8005
 JAI_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://100.x.y.z:5173
 
-# Pass-1 Batch Preprocessing LLM
-LLM_PROVIDER=bedrock
+# Pass-1 Batch Preprocessing LLM (ollama | bedrock | openai-compat)
+LLM_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_CHAT_MODEL=qwen2.5:14b
 AWS_REGION=us-east-1
 BEDROCK_MODEL_ID=qwen.qwen3-235b-a22b-2507-v1:0
+PREPROCESS_WORKERS=4
 
-# Ephemeral Fallback / Local OpenAI-Compatible Endpoint (RunPod vLLM SSH tunnel or Ollama)
+# Ephemeral Fallback / Local OpenAI-Compatible Endpoint (RunPod vLLM SSH tunnel or external /v1)
 OPENAI_COMPAT_BASE_URL=http://127.0.0.1:8000/v1
 OPENAI_COMPAT_API_KEY=EMPTY
 OPENAI_COMPAT_MODEL=default
@@ -145,14 +176,18 @@ Verify manually in your AWS account before sending personal archive text to Bedr
 
 ## 3. Runbook A — Initial Archive Crunch (~400 Pages)
 
-### Step 1: Place PDFs in Raw Source Folders
+### Step 1: Place Documents or Obsidian Vaults in Raw Source Folders
 
 ```text
 data/raw/
-├── journals/    # Dated journal PDF exports
-├── therapy/     # Therapy note PDFs (dated or semi-structured)
-└── books/       # Book notes PDF(s) (bullets grouped by book title)
+├── journals/       # Optional: *.pdf, *.docx, *.md (dated journal entries)
+├── therapy/        # Optional: *.pdf, *.docx, *.md (session notes)
+├── books/          # Optional: *.pdf, *.docx, *.md (book notes & highlights)
+├── reflections/    # Optional: *.pdf, *.docx, *.md (essays, annual reviews)
+└── obsidian/       # Optional: Bind-mounted Obsidian vault (subtopic folders auto-discovered)
 ```
+
+None of the four standard folders are required to exist; missing or empty folders are skipped gracefully. For Obsidian vaults, `.obsidian/`, `.trash/`, `Templates/`, `Attachments/`, and `*.excalidraw.md` are skipped automatically, and folder-to-`source_type` overrides can be saved in `data/vault/ingest_config.json` (or via the Web Setup Wizard).
 
 ### Step 2: Dry-Run PDF Ingestion & Verify Splits ($0 Cost)
 
@@ -286,7 +321,7 @@ journalctl --user -u feedback-api.service -f
 
 ---
 
-## 5. Runbook C — Launching the JAI Visualization Webapp (`~/projects/jai`)
+## 5. Runbook C — Launching the JAI Vault Webapp (`frontend/`)
 
 The JAI dashboard runs on demand (no Postgres required; it reads `data/vault.db` directly via `pd-jai-api`).
 

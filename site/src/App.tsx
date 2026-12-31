@@ -174,17 +174,35 @@ const TOUR_VIEWS: TourView[] = [
       },
     ],
   },
+  {
+    id: "setup",
+    label: "Setup",
+    title: "Guided Web Setup Wizard & Obsidian Routing",
+    caption: "Auto-discovers PDF, DOCX, and Obsidian vaults with a $0 dry-run estimate and live pipeline telemetry.",
+    shots: [
+      {
+        label: "Folder & Obsidian Routing",
+        src: "media/18_setup_wizard_folders.png",
+        caption: "Zero-LLM directory discovery maps standard folders and Obsidian subtopic trees cleanly",
+      },
+      {
+        label: "Provider Check & Live Run",
+        src: "media/19_setup_wizard_pipeline.png",
+        caption: "Verify Ollama/Bedrock/OpenAI-compat connectivity, preview chunk counts, and unlock tabs mid-run",
+      },
+    ],
+  },
 ];
 
 const PIPELINE_STAGES = [
   {
     num: "01",
-    label: "PDF Ingest",
+    label: "Multi-Format Ingest",
     cost: "$0 · Local CPU",
     icon: FileText,
-    desc: "Parses messy journals, therapy notes, book highlights, and undated reflections using PyMuPDF. Normalizes date headers and computes zero-LLM behavioral telemetry.",
+    desc: "Parses PDFs, DOCX files, and entire Obsidian Markdown vaults—extracting frontmatter, #tags, [[Wikilinks]], and folder context deterministically with live-edit upsert.",
     cmd: "uv run pd-ingest --dry-run && uv run pd-ingest",
-    privacy: "100% offline. Raw PDFs never leave your local filesystem.",
+    privacy: "100% offline. Mounted raw/ folders are read-only and never modified.",
   },
   {
     num: "02",
@@ -198,10 +216,10 @@ const PIPELINE_STAGES = [
   {
     num: "03",
     label: "Batch Curate",
-    cost: "<$3 / 400 pgs",
+    cost: "$0 Ollama / Bedrock",
     icon: Cpu,
-    desc: "Idempotent chunk extraction via AWS Bedrock (ZDR) or local Ollama/vLLM. Extracts verbatim quotes with category, score, valence, energy, and sarcasm_flag.",
-    cmd: "uv run pd-preprocess --provider bedrock --workers 2",
+    desc: "Idempotent chunk extraction via local Ollama, AWS Bedrock (ZDR), or OpenAI-compatible endpoints. Enriches prompts with folder/tag/wikilink context at zero extra LLM calls.",
+    cmd: "uv run pd-preprocess --provider ollama --max-workers 4",
     privacy: "No prompt logging, no model training, resumable chunk checkpoints.",
   },
   {
@@ -209,37 +227,37 @@ const PIPELINE_STAGES = [
     label: "Embed & Profile",
     cost: "8 Lenses",
     icon: Sparkles,
-    desc: "Generates dense vectors (Titan v2 1024d) for recurring loop detection and runs 8 analytical lenses—including Hard Truths and Unnoticed Strengths.",
-    cmd: "uv run pd-embed --provider bedrock && uv run pd-profile",
+    desc: "Generates dense vectors (nomic-embed-text or Titan v2) for recurring loop detection and runs 8 analytical lenses—including Hard Truths and Unnoticed Strengths.",
+    cmd: "uv run pd-embed --provider ollama && uv run pd-profile",
     privacy: "Generates static dossier.json + dossier.html locally in data/profile/.",
   },
   {
     num: "05",
-    label: "Deliver & Explore",
-    cost: "$0 · Tailscale",
+    label: "Docker & Wizard",
+    cost: "1 Container",
     icon: Bell,
-    desc: "Daily deterministic ntfy digests over Tailscale plus the 5-tab JAI Vault web app: Home, Feed, Archive, Insights, and Ask (Local/Bedrock RAG chat).",
-    cmd: "uv run pd-digest --dry-run && uv run pd-jai-api",
-    privacy: "Zero third-party push relays. Everything stays on your private mesh.",
+    desc: "Single-container Docker image serves the 5-tab JAI Vault app + Web Setup Wizard on :8000, with optional local Ollama and Tailscale ntfy profiles.",
+    cmd: "docker compose up -d --build  # open http://127.0.0.1:8000",
+    privacy: "Binds strictly to 127.0.0.1 or your Tailscale IP. Zero public ports.",
   },
 ];
 
 const CLI_STEPS = [
   {
-    label: "1. Install",
-    code: `git clone https://github.com/yourname/vaultpulse.git\ncd vaultpulse && uv sync\ncp .env.example .env`,
+    label: "1. Docker Boot",
+    code: `git clone https://github.com/yourname/jai-vault.git\ncd jai-vault && cp .env.example .env\nmkdir -p data/raw data/vault\ndocker compose up -d --build`,
   },
   {
-    label: "2. Ingest PDFs",
-    code: `# Drop PDFs into data/raw/{journals,therapy,books,reflections}/\nuv run pd-ingest --dry-run\nuv run pd-ingest`,
+    label: "2. Drop & Route",
+    code: `# Drop .pdf, .docx, or an Obsidian vault into data/raw/\n# Then open http://127.0.0.1:8000 to map folders & run $0 dry-run estimate\n# Or run via CLI:\ndocker compose exec jai-vault uv run pd-ingest --dry-run`,
   },
   {
     label: "3. Curate & Profile",
-    code: `# Extract highlights & run 8-lens dossier (Bedrock ZDR or Ollama)\nuv run pd-preprocess --provider bedrock --workers 2\nuv run pd-embed --provider bedrock\nuv run pd-profile`,
+    code: `# Run via Web Setup Wizard UI or CLI (Ollama, Bedrock ZDR, or OpenAI-compat)\nuv run pd-preprocess --provider ollama --max-workers 4\nuv run pd-embed --provider ollama\nuv run pd-profile`,
   },
   {
-    label: "4. Launch & Digest",
-    code: `# Start FastAPI + JAI Vault UI (Tailscale-only) & send daily digest\nuv run pd-jai-api\nuv run pd-digest --dry-run`,
+    label: "4. Explore & Notify",
+    code: `# Optional containerized Ollama & Tailscale ntfy profiles:\ndocker compose --profile local-llm --profile notifications up -d\nuv run pd-digest --dry-run`,
   },
 ];
 
@@ -361,18 +379,18 @@ export default function App() {
               <div className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 text-xs font-mono px-3 py-1 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Local SQLite + FTS5 · Tailscale-only · Ollama or Bedrock ZDR
+                  1-Container Docker · PDF, DOCX &amp; Obsidian .md · Ollama or Bedrock ZDR
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-stone-900 dark:text-white">
-                  Turn abandoned PDFs into
+                  Turn scattered notes &amp; PDFs into
                   <span className="block text-[#0B4A77] dark:text-sky-400 mt-1">
                     a private intelligence archive.
                   </span>
                 </h1>
 
                 <p className="text-base sm:text-lg text-stone-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                  VaultPulse transforms years of messy <strong>journals, therapy notes, book highlights, and reflections</strong> into a searchable vault with sarcasm-aware extraction, longitudinal profiling, daily digests, and cited RAG chat.
+                  VaultPulse transforms years of messy <strong>journals, therapy notes, book highlights, and Obsidian vaults</strong> into a searchable archive with a guided Web Setup Wizard, sarcasm-aware extraction, longitudinal profiling, daily digests, and cited RAG chat.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -627,9 +645,9 @@ export default function App() {
           {/* Bento Preview Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
             {[
+              { label: "Setup Wizard", src: "media/18_setup_wizard_folders.png", tourIdx: 8, shotIdx: 0 },
               { label: "OCEAN Radar", src: "media/10_insights_ocean_radar.png", tourIdx: 0, shotIdx: 0 },
               { label: "Entity Valence", src: "media/13_insights_entity_valence.png", tourIdx: 3, shotIdx: 0 },
-              { label: "Mexico Heatmap", src: "media/06_archive_search_mexico.png", tourIdx: 4, shotIdx: 0 },
               { label: "Hard Truths & Mirrors", src: "media/14_insights_mirrors.png", tourIdx: 2, shotIdx: 0 },
             ].map((card) => (
               <button
@@ -690,9 +708,9 @@ export default function App() {
                   desc: "Self-hosted ntfy over Tailscale delivers daily reminders, insights, random past advice, and funny moments—with interactive Keep / Mute / Context buttons.",
                 },
                 {
-                  tag: "CROSS-SOURCE",
-                  title: "Aspirational vs. Lived Gaps",
-                  desc: "Compare the principles you highlight in books and reflections against how you actually write under stress in raw daily journals.",
+                  tag: "OBSIDIAN + WIZARD",
+                  title: "Zero-Friction Vault Import",
+                  desc: "Mount PDFs, DOCX files, or an Obsidian vault (:ro). The Setup Wizard infers folder routing, preserves #tags and [[Wikilinks]], and upserts edits in place.",
                 },
                 {
                   tag: "KEYBOARD TRIAGE",
