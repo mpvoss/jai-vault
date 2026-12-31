@@ -1,5 +1,56 @@
 services:
+  jai-vault:
+    build: .
+    image: jai-vault:latest
+    container_name: jai-vault
+    ports:
+      # Privacy default: loopback only (or set TAILSCALE_IP=100.x.y.z in .env)
+      - "${TAILSCALE_IP:-127.0.0.1}:${JAI_PORT:-8000}:8000"
+    volumes:
+      - ${RAW_HOST_DIR:-./data/raw}:/app/data/raw:ro
+      - ${VAULT_HOST_DIR:-./data/vault}:/app/data/vault
+    environment:
+      - PD_RAW_DIR=/app/data/raw
+      - PD_DATA_DIR=/app/data/vault
+      - PD_DB_PATH=/app/data/vault/vault.db
+      - JAI_PORT=8000
+      # LLM Provider: bedrock | ollama | openai-compat
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      # AWS Bedrock credentials / region (when LLM_PROVIDER=bedrock or EMBED_PROVIDER=bedrock)
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN:-}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - BEDROCK_MODEL_ID=${BEDROCK_MODEL_ID:-qwen.qwen3-235b-a22b-2507-v1:0}
+      - BEDROCK_EMBED_MODEL_ID=${BEDROCK_EMBED_MODEL_ID:-amazon.titan-embed-text-v2:0}
+      # Local Ollama (default for 100% local operation)
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_CHAT_MODEL=${OLLAMA_CHAT_MODEL:-qwen2.5:14b}
+      - EMBED_PROVIDER=${EMBED_PROVIDER:-ollama}
+      - EMBED_BASE_URL=${EMBED_BASE_URL:-http://host.docker.internal:11434}
+      - EMBED_MODEL=${EMBED_MODEL:-nomic-embed-text}
+      # OpenAI-compatible endpoint (OpenAI /v1, vLLM, or local gateway)
+      - OPENAI_COMPAT_BASE_URL=${OPENAI_COMPAT_BASE_URL:-https://api.openai.com/v1}
+      - OPENAI_COMPAT_API_KEY=${OPENAI_COMPAT_API_KEY:-EMPTY}
+      - OPENAI_COMPAT_MODEL=${OPENAI_COMPAT_MODEL:-gpt-4o-mini}
+      # Pipeline tuning
+      - PREPROCESS_WORKERS=${PREPROCESS_WORKERS:-4}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  ollama:
+    profiles: ["local-llm"]
+    image: ollama/ollama:latest
+    container_name: jai-vault-ollama
+    volumes:
+      - ./data/ollama:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    restart: unless-stopped
+
   ntfy:
+    profiles: ["notifications"]
     image: binwiederhier/ntfy:v2.11.0
     container_name: jai-vault-ntfy
     command:

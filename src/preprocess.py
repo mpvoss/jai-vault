@@ -8,9 +8,10 @@ import math
 import random
 import re
 import sqlite3
+import threading
 import time
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +32,7 @@ from src.db import (
     list_entries,
     record_processed_chunk,
 )
+from src.ingest import derive_folder_context
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +85,7 @@ Core Extraction Rules:
 4. "tags": 1 to 3 concise lowercase theme tags (e.g. ["career", "anxiety"], ["dating", "humor"]).
 5. "score": integer 1 to 5 (5 = unforgettable realization or genuinely hilarious line; 4 = strong standalone reflection or idea worth revisiting months later; 3 = moderately notable; 1-2 = routine).
 6. "why_notable": one short sentence explaining why this quote stands out.
+- When `Folder`, `Author Tags`, or `Linked Notes` appear in the input header, use them as context: prefer reusing relevant `Author Tags` (or their leaf tag after `/`) in `tags`, and include relevant `Linked Notes` in `entities` when that person, project, or place is genuinely discussed in `<chunk>`.
 
 Category calibration:
 - Treat "insight" strictly as a fallback. Whenever a quote fits "pattern" (recurring habit, tendency, or cycle), "goal" (stated intention, priority, or commitment), "funny" (humor, self-deprecation, or sarcasm), or "book_idea" (external concept or reference), use that more specific category instead.
@@ -201,14 +204,36 @@ def build_user_prompt(
     entry_date: str | None,
     title: str | None,
     chunk_text: str,
+    *,
+    folder_context: str | None = None,
+    author_tags: Sequence[str] = (),
+    linked_notes: Sequence[str] = (),
 ) -> str:
     meta_parts = [f"Source: {source_type}"]
     if entry_date:
         meta_parts.append(f"Date: {entry_date}")
     if title:
         meta_parts.append(f"Title: {title}")
+    if folder_context:
+        meta_parts.append(f"Folder: {folder_context}")
+    if author_tags:
+        meta_parts.append(f"Author Tags: {', '.join(list(author_tags)[:10])}")
+    if linked_notes:
+        meta_parts.append(f"Linked Notes: {', '.join(list(linked_notes)[:10])}")
     header = " | ".join(meta_parts)
     return f"{header}\n<chunk>\n{chunk_text}\n</chunk>"
+
+
+def _parse_json_list(raw: str | None) -> list[str]:
+    if not raw:
+        return []
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        return []
+    if not isinstance(parsed, list):
+        return []
+    return [str(x).strip() for x in parsed if str(x).strip()]
 
 
 def _decompose_blocks(
@@ -419,8 +444,9 @@ def call_openai_compat(
     system_prompt: str = SYSTEM_PROMPT,
     max_retries: int = 3,
     base_backoff: float = 1.0,
+    model_used_prefix: str = "openai-compat",
 ) -> LLMCallResult:
-    model_used = f"openai-compat:{model_id}"
+    model_used = f"{model_used_prefix}:{model_id}"
     url = f"{base_url.rstrip('/')}/chat/completions"
     headers = {"Content-Type": "application/json"}
     if api_key and api_key != "EMPTY":
@@ -737,6 +763,8 @@ def run_concurrent_preprocess(
     max_workers: int = 4,
     batch_commit_size: int = 10,
     progress_interval_s: float = 3.0,
+    progress_callback: Callable[[int, int, dict[str, int], float | None], None] | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> dict[str, int]:
     """
     Runs LLM extraction concurrently while keeping all SQLite writes
@@ -756,11 +784,16 @@ def run_concurrent_preprocess(
     uncommitted = 0
     interrupted = False
 
-    def _print_progress(now: float) -> None:
+    def _compute_eta(now: float) -> float | None:
         elapsed = now - start_t
         rate = completed / elapsed if elapsed > 0 else 0.0
         if rate > 0:
-            eta_s = (total - completed) / rate
+            return max(0.0, (total - completed) / rate)
+        return None
+
+    def _print_progress(now: float) -> None:
+        eta_s = _compute_eta(now)
+        if eta_s is not None:
             eta_str = f"{int(eta_s // 60)}m{int(eta_s % 60):02d}s"
         else:
             eta_str = "calculating..."
@@ -783,7 +816,13 @@ def run_concurrent_preprocess(
         pending = set(future_to_chunk.keys())
 
         while pending:
-            remaining_wait = max(0.0, next_print_at - time.time())
+            if cancel_event is not None and cancel_event.is_set():
+                interrupted = True
+                logger.info("Preprocess cancelled — committing completed chunks and cancelling queued work.")
+                executor.shutdown(wait=False, cancel_futures=True)
+                break
+
+            remaining_wait = max(0.0, min(0.5, next_print_at - time.time()))
             done, pending = wait(
                 pending,
                 timeout=remaining_wait,
@@ -814,6 +853,17 @@ def run_concurrent_preprocess(
                 if uncommitted >= effective_batch:
                     conn.commit()
                     uncommitted = 0
+
+                if progress_callback is not None:
+                    progress_callback(completed, total, dict(counts), _compute_eta(time.time()))
+
+                if cancel_event is not None and cancel_event.is_set():
+                    interrupted = True
+                    executor.shutdown(wait=False, cancel_futures=True)
+                    break
+
+            if interrupted:
+                break
 
             now = time.time()
             if now >= next_print_at or not pending:
@@ -846,13 +896,16 @@ def process_entries(
     dry_run: bool = False,
     max_workers: int = 4,
     batch_commit_size: int = 10,
+    progress_callback: Callable[[int, int, dict[str, int], float | None], None] | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> PreprocessStats:
     settings = get_settings()
-    resolved_model = model_id or (
-        settings.bedrock_model_id
-        if provider == "bedrock"
-        else settings.openai_compat_model
-    )
+    if provider == "bedrock":
+        resolved_model = model_id or settings.bedrock_model_id
+    elif provider == "ollama":
+        resolved_model = model_id or settings.ollama_chat_model
+    else:
+        resolved_model = model_id or settings.openai_compat_model
     effective_workers = max(1, int(max_workers))
     stats = PreprocessStats()
 
@@ -886,14 +939,23 @@ def process_entries(
                     max_keepalive_connections=pool_size,
                 ),
             )
+            if provider == "ollama":
+                base_url = f"{settings.ollama_base_url.rstrip('/')}/v1"
+                api_key = "EMPTY"
+                prefix = "ollama"
+            else:
+                base_url = settings.openai_compat_base_url
+                api_key = settings.openai_compat_api_key
+                prefix = "openai-compat"
 
             def _invoke(prompt: str) -> LLMCallResult:
                 return call_openai_compat(
                     prompt,
-                    base_url=settings.openai_compat_base_url,
+                    base_url=base_url,
                     model_id=resolved_model,
-                    api_key=settings.openai_compat_api_key,
+                    api_key=api_key,
                     client=owned_http_client,
+                    model_used_prefix=prefix,
                 )
 
             llm_callable = _invoke
@@ -954,12 +1016,26 @@ def process_entries(
                     pending_chunks.append({"entry_id": entry_id})
                     continue
 
+                entry_keys = entry.keys()
+                author_tags = (
+                    _parse_json_list(entry["entry_tags_json"])
+                    if "entry_tags_json" in entry_keys
+                    else []
+                )
+                linked_notes = (
+                    _parse_json_list(entry["entry_links_json"])
+                    if "entry_links_json" in entry_keys
+                    else []
+                )
                 pending_chunks.append(
                     {
                         "entry_id": entry_id,
                         "source_type": source_type,
                         "entry_date": entry["entry_date"],
                         "title": entry["title"],
+                        "folder_context": derive_folder_context(str(entry["source_file"])),
+                        "author_tags": author_tags,
+                        "linked_notes": linked_notes,
                         "chunk_index": chunk_index,
                         "chunk_text": chunk_text,
                         "chunk_hash": chunk_hash,
@@ -980,6 +1056,9 @@ def process_entries(
                 entry_date=chunk["entry_date"],
                 title=chunk["title"],
                 chunk_text=chunk["chunk_text"],
+                folder_context=chunk.get("folder_context"),
+                author_tags=chunk.get("author_tags", ()),
+                linked_notes=chunk.get("linked_notes", ()),
             )
             return llm_callable(user_prompt)
 
@@ -1110,6 +1189,8 @@ def process_entries(
             save_result_fn=_save_result,
             max_workers=effective_workers,
             batch_commit_size=batch_commit_size,
+            progress_callback=progress_callback,
+            cancel_event=cancel_event,
         )
     finally:
         conn.close()
@@ -1146,7 +1227,7 @@ def _build_parser() -> argparse.ArgumentParser:
         description="Extract verbatim highlights and longitudinal metadata from vault.db entries",
     )
     parser.add_argument("--db-path", type=Path, default=None)
-    parser.add_argument("--provider", choices=("bedrock", "openai-compat"), default=None)
+    parser.add_argument("--provider", choices=("bedrock", "ollama", "openai-compat"), default=None)
     parser.add_argument("--model", type=str, default=None)
     parser.add_argument(
         "--source-type",

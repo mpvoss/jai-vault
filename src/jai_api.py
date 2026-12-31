@@ -6,6 +6,7 @@ import random
 import re
 import sqlite3
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
@@ -13,6 +14,9 @@ from typing import Any, Literal
 import uvicorn
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from src.config import get_settings
 from src.db import (
@@ -36,6 +40,13 @@ from src.render_dossier import (
     assemble_dossier_from_profile_dir,
     compute_telemetry_series_from_db,
     enrich_dossier_from_db,
+)
+from src.setup_pipeline import (
+    PipelineManager,
+    build_scan_response,
+    estimate_archive,
+    probe_providers,
+    save_config_and_scan,
 )
 
 _WILDCARD_HOSTS = frozenset({"", "0.0.0.0", "::"})
@@ -72,6 +83,17 @@ def _execute_fts_query(
             return []
 
 
+def _tag_matches(candidate_tag: str, filter_tag_lower: str) -> bool:
+    cand_lower = candidate_tag.strip().lower()
+    if not cand_lower:
+        return False
+    return (
+        cand_lower == filter_tag_lower
+        or cand_lower.startswith(f"{filter_tag_lower}/")
+        or cand_lower.split("/")[-1] == filter_tag_lower
+    )
+
+
 def _filter_entry_ids_by_highlights(
     conn: sqlite3.Connection,
     entry_ids: list[int],
@@ -87,6 +109,20 @@ def _filter_entry_ids_by_highlights(
     for i in range(0, len(entry_ids), chunk_size):
         chunk = entry_ids[i : i + chunk_size]
         placeholders = ",".join("?" for _ in chunk)
+
+        entry_tag_matched: set[int] = set()
+        if tag_lower:
+            e_rows = conn.execute(
+                f"SELECT id, entry_tags_json FROM entries WHERE id IN ({placeholders})",
+                chunk,
+            ).fetchall()
+            for er in e_rows:
+                eid = int(er["id"])
+                if any(_tag_matches(t, tag_lower) for t in _parse_json_list(er["entry_tags_json"])):
+                    entry_tag_matched.add(eid)
+                    if not (cat_lower or entity_lower):
+                        matched.add(eid)
+
         rows = conn.execute(
             f"""
             SELECT entry_id, category, tags_json, entities_json
@@ -101,8 +137,13 @@ def _filter_entry_ids_by_highlights(
                 continue
             if cat_lower and str(r["category"]).lower() != cat_lower:
                 continue
-            if tag_lower and tag_lower not in [t.lower() for t in _parse_json_list(r["tags_json"])]:
-                continue
+            if tag_lower:
+                hl_tags = _parse_json_list(r["tags_json"])
+                if not (
+                    eid in entry_tag_matched
+                    or any(_tag_matches(t, tag_lower) for t in hl_tags)
+                ):
+                    continue
             if entity_lower and entity_lower not in [
                 e.lower() for e in _parse_json_list(r["entities_json"])
             ]:
@@ -265,6 +306,7 @@ def _fetch_entry_with_highlights(
         (entry_id,),
     ).fetchall()
     highlights = [_serialize_highlight(r) for r in h_rows]
+    entry_keys = entry_row.keys()
     return {
         "id": entry_id,
         "source_type": str(entry_row["source_type"]),
@@ -277,6 +319,12 @@ def _fetch_entry_with_highlights(
         "pronoun_i_ratio": entry_row["pronoun_i_ratio"],
         "hedge_density": entry_row["hedge_density"],
         "temporal_focus": entry_row["temporal_focus"],
+        "entry_tags": _parse_json_list(entry_row["entry_tags_json"])
+        if "entry_tags_json" in entry_keys
+        else [],
+        "entry_links": _parse_json_list(entry_row["entry_links_json"])
+        if "entry_links_json" in entry_keys
+        else [],
         "summary": _build_entry_summary(highlights),
         "highlights": highlights,
     }
@@ -297,9 +345,27 @@ def _get_latest_embedding_info(conn: sqlite3.Connection) -> tuple[int, str] | No
     return int(row["id"]), str(row["model_name"])
 
 
+class SetupConfigRequest(BaseModel):
+    default_unmatched: str = "reflection"
+    folder_overrides: dict[str, str] = Field(default_factory=dict)
+
+
+class SetupPipelineStartRequest(BaseModel):
+    stages: list[str] = Field(
+        default_factory=lambda: ["ingest", "preprocess", "embed", "profile"]
+    )
+    max_workers: int = Field(default=4, ge=1, le=32)
+    force_profile: bool = False
+
+
 def create_jai_app(
     db_path: Path | None = None,
     profile_dir: Path | None = None,
+    *,
+    raw_dir: Path | None = None,
+    frontend_dist_dir: Path | None = None,
+    pipeline_manager: PipelineManager | None = None,
+    provider_tester: Callable[[], dict[str, Any]] | None = None,
 ) -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="JAI Longitudinal Analytics API")
@@ -318,6 +384,9 @@ def create_jai_app(
     def _resolve_db_path() -> Path:
         return Path(db_path) if db_path is not None else get_settings().db_path
 
+    def _resolve_raw_dir() -> Path:
+        return Path(raw_dir) if raw_dir is not None else get_settings().raw_dir
+
     def _resolve_profile_dir() -> Path:
         if profile_dir is not None:
             return Path(profile_dir)
@@ -325,7 +394,24 @@ def create_jai_app(
             return Path(db_path).parent / "profile"
         return get_settings().data_dir / "profile"
 
+    def _resolve_config_path() -> Path:
+        return _resolve_db_path().parent / "ingest_config.json"
+
+    def _ensure_db_initialized() -> None:
+        resolved = _resolve_db_path()
+        if not resolved.exists():
+            init_db(resolved)
+
+    _ensure_db_initialized()
+
+    manager = pipeline_manager or PipelineManager(
+        db_path_fn=_resolve_db_path,
+        profile_dir_fn=_resolve_profile_dir,
+        raw_dir_fn=_resolve_raw_dir,
+    )
+
     def _ro_conn() -> sqlite3.Connection:
+        _ensure_db_initialized()
         return get_connection(_resolve_db_path(), read_only=True)
 
     @app.get("/api/health")
@@ -367,13 +453,26 @@ def create_jai_app(
 
             tag_counter: Counter[str] = Counter()
             entity_counter: Counter[str] = Counter()
+            hl_tags_by_entry: dict[int, set[str]] = defaultdict(set)
             for r in conn.execute(
-                "SELECT tags_json, entities_json FROM highlights WHERE muted = 0"
+                "SELECT entry_id, tags_json, entities_json FROM highlights WHERE muted = 0"
             ).fetchall():
+                eid = int(r["entry_id"])
                 for t in _parse_json_list(r["tags_json"]):
-                    tag_counter[t.lower()] += 1
+                    tl = t.lower()
+                    tag_counter[tl] += 1
+                    hl_tags_by_entry[eid].add(tl)
                 for ent in _parse_json_list(r["entities_json"]):
                     entity_counter[ent] += 1
+            for er in conn.execute(
+                "SELECT id, entry_tags_json FROM entries WHERE entry_tags_json != '[]'"
+            ).fetchall():
+                eid = int(er["id"])
+                seen_on_entry = hl_tags_by_entry.get(eid, set())
+                for t in _parse_json_list(er["entry_tags_json"]):
+                    tl = t.lower()
+                    if tl not in seen_on_entry:
+                        tag_counter[tl] += 1
         finally:
             conn.close()
 
@@ -1802,6 +1901,91 @@ def create_jai_app(
             )
         except RAGProviderError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+
+    @app.get("/api/setup/status")
+    def api_setup_status() -> dict[str, Any]:
+        _ensure_db_initialized()
+        return manager.get_status_payload()
+
+    @app.get("/api/setup/scan")
+    def api_setup_scan() -> dict[str, Any]:
+        return build_scan_response(_resolve_raw_dir(), _resolve_config_path())
+
+    @app.post("/api/setup/config")
+    def api_setup_config(payload: SetupConfigRequest) -> dict[str, Any]:
+        try:
+            return save_config_and_scan(
+                _resolve_raw_dir(),
+                _resolve_config_path(),
+                default_unmatched=payload.default_unmatched,
+                folder_overrides=payload.folder_overrides,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/setup/test-provider")
+    def api_setup_test_provider() -> dict[str, Any]:
+        if provider_tester is not None:
+            return provider_tester()
+        return probe_providers(get_settings())
+
+    @app.post("/api/setup/estimate")
+    def api_setup_estimate() -> dict[str, Any]:
+        _ensure_db_initialized()
+        return estimate_archive(
+            _resolve_raw_dir(),
+            _resolve_db_path(),
+            _resolve_config_path(),
+            llm_provider=get_settings().llm_provider,
+        )
+
+    @app.post("/api/setup/pipeline/start")
+    def api_setup_pipeline_start(payload: SetupPipelineStartRequest) -> dict[str, Any]:
+        _ensure_db_initialized()
+        try:
+            started = manager.start(
+                stages=payload.stages,
+                max_workers=payload.max_workers,
+                force_profile=payload.force_profile,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if not started:
+            raise HTTPException(status_code=409, detail="Pipeline is already running")
+        return manager.get_pipeline_status_payload()
+
+    @app.get("/api/setup/pipeline/status")
+    def api_setup_pipeline_status() -> dict[str, Any]:
+        _ensure_db_initialized()
+        return manager.get_pipeline_status_payload()
+
+    @app.post("/api/setup/pipeline/cancel")
+    def api_setup_pipeline_cancel() -> dict[str, str]:
+        return manager.cancel()
+
+    dist_dir = (
+        Path(frontend_dist_dir)
+        if frontend_dist_dir is not None
+        else get_settings().frontend_dist_dir
+    ).resolve()
+    if (dist_dir / "index.html").is_file():
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount(
+                "/assets",
+                StaticFiles(directory=str(assets_dir)),
+                name="frontend-assets",
+            )
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str) -> FileResponse:
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not Found")
+            if full_path:
+                candidate = (dist_dir / full_path).resolve()
+                if candidate.is_relative_to(dist_dir) and candidate.is_file():
+                    return FileResponse(candidate)
+            return FileResponse(dist_dir / "index.html")
 
     return app
 

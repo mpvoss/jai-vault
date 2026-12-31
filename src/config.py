@@ -41,6 +41,8 @@ class Settings:
     gemini_api_key: str
     jai_port: int
     jai_cors_origins: str
+    frontend_dist_dir: Path
+    preprocess_workers: int
 
 
 def _env_str(name: str, default: str) -> str:
@@ -64,8 +66,12 @@ def get_settings() -> Settings:
     # Re-resolve in case .env supplied PD_PROJECT_ROOT and process env did not.
     project_root = Path(_env_str("PD_PROJECT_ROOT", str(DEFAULT_PROJECT_ROOT))).resolve()
     data_dir = Path(_env_str("PD_DATA_DIR", str(project_root / "data")))
-    raw_dir = Path(_env_str("PD_RAW_DIR", str(data_dir / "raw")))
-    db_path = Path(_env_str("PD_DB_PATH", str(data_dir / "vault.db")))
+    raw_dir = Path(_env_str("PD_RAW_DIR", _env_str("RAW_DATA_DIR", str(data_dir / "raw"))))
+    db_path = Path(_env_str("PD_DB_PATH", _env_str("VAULT_DB_PATH", str(data_dir / "vault.db"))))
+    frontend_dist_dir = Path(
+        _env_str("FRONTEND_DIST_DIR", str(project_root / "frontend" / "dist"))
+    )
+    preprocess_workers = max(1, _env_int("PREPROCESS_WORKERS", 4))
 
     tailscale_ip = _env_str("TAILSCALE_IP", "127.0.0.1")
     feedback_port = _env_int("FEEDBACK_PORT", 8081)
@@ -109,8 +115,10 @@ def get_settings() -> Settings:
         ollama_chat_model=ollama_chat_model,
         bedrock_chat_model_id=bedrock_chat_model_id,
         gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
-        jai_port=_env_int("JAI_PORT", 8005),
+        jai_port=_env_int("JAI_PORT", _env_int("PORT", 8005)),
         jai_cors_origins=_env_str(
             "JAI_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
         ),
+        frontend_dist_dir=frontend_dist_dir,
+        preprocess_workers=preprocess_workers,
     )

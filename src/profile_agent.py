@@ -588,11 +588,12 @@ def generate_profile_summary(
     settings = get_settings()
     resolved_provider = provider or settings.llm_provider
     resolved_region = aws_region or settings.aws_region
-    resolved_model = model_id or (
-        settings.bedrock_model_id
-        if resolved_provider == "bedrock"
-        else settings.openai_compat_model
-    )
+    if resolved_provider == "bedrock":
+        resolved_model = model_id or settings.bedrock_model_id
+    elif resolved_provider == "ollama":
+        resolved_model = model_id or settings.ollama_chat_model
+    else:
+        resolved_model = model_id or settings.openai_compat_model
 
     compact_input = build_synthesis_input_payload(
         dossier_payload,
@@ -616,13 +617,22 @@ def generate_profile_summary(
         )
     else:
         http_client = client if isinstance(client, httpx.Client) else None
+        if resolved_provider == "ollama":
+            compat_base_url = f"{settings.ollama_base_url.rstrip('/')}/v1"
+            compat_api_key = "EMPTY"
+            compat_prefix = "ollama"
+        else:
+            compat_base_url = settings.openai_compat_base_url
+            compat_api_key = settings.openai_compat_api_key
+            compat_prefix = "openai-compat"
         result = call_openai_compat(
             user_prompt,
-            base_url=settings.openai_compat_base_url,
+            base_url=compat_base_url,
             model_id=resolved_model,
-            api_key=settings.openai_compat_api_key,
+            api_key=compat_api_key,
             client=http_client,
             system_prompt=PROFILE_SUMMARY_SYSTEM_PROMPT,
+            model_used_prefix=compat_prefix,
         )
 
     if result.status != "ok":
@@ -772,6 +782,7 @@ def _call_lens_llm(
             )
         else:
             http_client = client if isinstance(client, httpx.Client) else None
+            prefix = "ollama" if provider == "ollama" else "openai-compat"
             result = call_openai_compat(
                 user_prompt,
                 base_url=openai_compat_base_url,
@@ -779,6 +790,7 @@ def _call_lens_llm(
                 api_key=openai_compat_api_key,
                 client=http_client,
                 system_prompt=system_prompt,
+                model_used_prefix=prefix,
             )
 
         if result.status != "ok":
@@ -1489,11 +1501,12 @@ def run_full_profile_pipeline(
     settings = get_settings()
     resolved_provider = provider or settings.llm_provider
     resolved_region = aws_region or settings.aws_region
-    resolved_model = model_id or (
-        settings.bedrock_model_id
-        if resolved_provider == "bedrock"
-        else settings.openai_compat_model
-    )
+    if resolved_provider == "bedrock":
+        resolved_model = model_id or settings.bedrock_model_id
+    elif resolved_provider == "ollama":
+        resolved_model = model_id or settings.ollama_chat_model
+    else:
+        resolved_model = model_id or settings.openai_compat_model
 
     if not db_path.exists():
         raise FileNotFoundError(f"vault.db not found at {db_path}")
@@ -1517,8 +1530,16 @@ def run_full_profile_pipeline(
             provider=resolved_provider,
             model_id=resolved_model,
             aws_region=resolved_region,
-            openai_compat_base_url=settings.openai_compat_base_url,
-            openai_compat_api_key=settings.openai_compat_api_key,
+            openai_compat_base_url=(
+                f"{settings.ollama_base_url.rstrip('/')}/v1"
+                if resolved_provider == "ollama"
+                else settings.openai_compat_base_url
+            ),
+            openai_compat_api_key=(
+                "EMPTY"
+                if resolved_provider == "ollama"
+                else settings.openai_compat_api_key
+            ),
             client=br_client,
             llm_callable=llm_callable,
         )
@@ -2172,7 +2193,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--output", type=Path, default=None, help="Output dossier.json path")
     parser.add_argument("--db-path", type=Path, default=None, help="Optional vault.db path (opened read-only)")
-    parser.add_argument("--provider", choices=("bedrock", "openai-compat"), default=None)
+    parser.add_argument("--provider", choices=("bedrock", "ollama", "openai-compat"), default=None)
     parser.add_argument("--model", type=str, default=None)
     parser.add_argument(
         "--run-lenses",

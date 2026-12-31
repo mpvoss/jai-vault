@@ -5,9 +5,9 @@ import json
 import os
 import re
 import sqlite3
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote
 
 from src.config import get_settings
@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS entries (
     pronoun_i_ratio REAL,            -- count('i','me','my','mine','myself',"i'm","i've","i'd","i'll") / max(word_count, 1)
     hedge_density REAL,              -- hedge word/phrase count / max(word_count, 1)
     temporal_focus TEXT CHECK (temporal_focus IN ('past', 'present', 'future', 'mixed') OR temporal_focus IS NULL),
+    entry_tags_json TEXT NOT NULL DEFAULT '[]',
+    entry_links_json TEXT NOT NULL DEFAULT '[]',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -197,7 +199,8 @@ def get_connection(
 
 _ENTRIES_COLUMNS = (
     "id, source_type, source_file, entry_date, title, content, content_hash, "
-    "word_count, entry_year_month, pronoun_i_ratio, hedge_density, temporal_focus, created_at"
+    "word_count, entry_year_month, pronoun_i_ratio, hedge_density, temporal_focus, "
+    "entry_tags_json, entry_links_json, created_at"
 )
 
 _ENTRIES_NEW_TABLE_SQL = """
@@ -214,6 +217,8 @@ CREATE TABLE entries_new (
     pronoun_i_ratio REAL,
     hedge_density REAL,
     temporal_focus TEXT CHECK (temporal_focus IN ('past', 'present', 'future', 'mixed') OR temporal_focus IS NULL),
+    entry_tags_json TEXT NOT NULL DEFAULT '[]',
+    entry_links_json TEXT NOT NULL DEFAULT '[]',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 )
 """
@@ -257,11 +262,20 @@ def _migrate_entries_source_type_check(conn: sqlite3.Connection) -> None:
     try:
         conn.execute("BEGIN IMMEDIATE;")
         try:
+            existing_cols = {
+                str(r["name"])
+                for r in conn.execute("PRAGMA table_info(entries)").fetchall()
+            }
+            col_names = [c.strip() for c in _ENTRIES_COLUMNS.split(",")]
+            select_exprs = [
+                col if col in existing_cols else "'[]'"
+                for col in col_names
+            ]
             conn.execute("DROP TABLE IF EXISTS entries_new;")
             conn.execute(_ENTRIES_NEW_TABLE_SQL)
             conn.execute(
                 f"INSERT INTO entries_new ({_ENTRIES_COLUMNS}) "
-                f"SELECT {_ENTRIES_COLUMNS} FROM entries;"
+                f"SELECT {', '.join(select_exprs)} FROM entries;"
             )
             conn.execute("DROP TRIGGER IF EXISTS entries_ai;")
             conn.execute("DROP TRIGGER IF EXISTS entries_ad;")
@@ -287,12 +301,28 @@ def _migrate_entries_source_type_check(conn: sqlite3.Connection) -> None:
         )
 
 
+def _migrate_entries_obsidian_columns(conn: sqlite3.Connection) -> None:
+    cols = {
+        str(row["name"])
+        for row in conn.execute("PRAGMA table_info(entries)").fetchall()
+    }
+    if "entry_tags_json" not in cols:
+        conn.execute(
+            "ALTER TABLE entries ADD COLUMN entry_tags_json TEXT NOT NULL DEFAULT '[]'"
+        )
+    if "entry_links_json" not in cols:
+        conn.execute(
+            "ALTER TABLE entries ADD COLUMN entry_links_json TEXT NOT NULL DEFAULT '[]'"
+        )
+
+
 def init_db(db_path: Path | None = None) -> None:
     resolved = Path(db_path) if db_path is not None else get_settings().db_path
     conn = get_connection(resolved)
     try:
         conn.executescript(f"BEGIN;\n{SCHEMA_SQL}\nCOMMIT;")
         _migrate_entries_source_type_check(conn)
+        _migrate_entries_obsidian_columns(conn)
     except Exception:
         if conn.in_transaction:
             conn.rollback()
@@ -314,6 +344,14 @@ def compute_chunk_hash(source_type: str, chunk_text: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def _serialize_json_list_default_empty(raw: Sequence[str] | str | None) -> str:
+    if raw is None:
+        return "[]"
+    if isinstance(raw, str):
+        return raw
+    return json.dumps(list(raw))
+
+
 def insert_entry_if_new(
     conn: sqlite3.Connection,
     *,
@@ -327,10 +365,14 @@ def insert_entry_if_new(
     pronoun_i_ratio: float | None = None,
     hedge_density: float | None = None,
     temporal_focus: str | None = None,
+    entry_tags: Sequence[str] | str = (),
+    entry_links: Sequence[str] | str = (),
 ) -> tuple[int, bool]:
     content_hash = compute_entry_hash(source_type, entry_date, title, content)
     if entry_year_month is None:
         entry_year_month = _derive_year_month(entry_date)
+    tags_json = _serialize_json_list_default_empty(entry_tags)
+    links_json = _serialize_json_list_default_empty(entry_links)
 
     with conn:
         existing = conn.execute(
@@ -353,8 +395,10 @@ def insert_entry_if_new(
                 entry_year_month,
                 pronoun_i_ratio,
                 hedge_density,
-                temporal_focus
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                temporal_focus,
+                entry_tags_json,
+                entry_links_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 source_type,
@@ -368,9 +412,183 @@ def insert_entry_if_new(
                 pronoun_i_ratio,
                 hedge_density,
                 temporal_focus,
+                tags_json,
+                links_json,
             ),
         )
         return int(cursor.lastrowid), True
+
+
+def upsert_single_file_entry(
+    conn: sqlite3.Connection,
+    *,
+    source_type: str,
+    source_file: str,
+    entry_date: str | None,
+    title: str | None,
+    content: str,
+    word_count: int | None = None,
+    entry_year_month: str | None = None,
+    pronoun_i_ratio: float | None = None,
+    hedge_density: float | None = None,
+    temporal_focus: str | None = None,
+    entry_tags: Sequence[str] = (),
+    entry_links: Sequence[str] = (),
+    active_chunk_hashes: Sequence[str] = (),
+    quote_verifier: Callable[[str, str], bool] | None = None,
+) -> tuple[int, Literal["inserted", "updated", "unchanged"]]:
+    content_hash = compute_entry_hash(source_type, entry_date, title, content)
+    if entry_year_month is None:
+        entry_year_month = _derive_year_month(entry_date)
+    tags_json = _serialize_json_list_default_empty(entry_tags)
+    links_json = _serialize_json_list_default_empty(entry_links)
+
+    existing_rows = conn.execute(
+        "SELECT id, content_hash, entry_tags_json, entry_links_json FROM entries "
+        "WHERE source_file = ? ORDER BY id ASC",
+        (source_file,),
+    ).fetchall()
+
+    if len(existing_rows) > 1:
+        eid, created = insert_entry_if_new(
+            conn,
+            source_type=source_type,
+            source_file=source_file,
+            entry_date=entry_date,
+            title=title,
+            content=content,
+            word_count=word_count,
+            entry_year_month=entry_year_month,
+            pronoun_i_ratio=pronoun_i_ratio,
+            hedge_density=hedge_density,
+            temporal_focus=temporal_focus,
+            entry_tags=tags_json,
+            entry_links=links_json,
+        )
+        return eid, ("inserted" if created else "unchanged")
+
+    with conn:
+        if len(existing_rows) == 0:
+            by_hash = conn.execute(
+                "SELECT id FROM entries WHERE content_hash = ?",
+                (content_hash,),
+            ).fetchone()
+            if by_hash is not None:
+                return int(by_hash["id"]), "unchanged"
+            cursor = conn.execute(
+                """
+                INSERT INTO entries (
+                    source_type,
+                    source_file,
+                    entry_date,
+                    title,
+                    content,
+                    content_hash,
+                    word_count,
+                    entry_year_month,
+                    pronoun_i_ratio,
+                    hedge_density,
+                    temporal_focus,
+                    entry_tags_json,
+                    entry_links_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    source_type,
+                    source_file,
+                    entry_date,
+                    title,
+                    content,
+                    content_hash,
+                    word_count,
+                    entry_year_month,
+                    pronoun_i_ratio,
+                    hedge_density,
+                    temporal_focus,
+                    tags_json,
+                    links_json,
+                ),
+            )
+            return int(cursor.lastrowid), "inserted"
+
+        row = existing_rows[0]
+        entry_id = int(row["id"])
+        if (
+            str(row["content_hash"]) == content_hash
+            and str(row["entry_tags_json"]) == tags_json
+            and str(row["entry_links_json"]) == links_json
+        ):
+            return entry_id, "unchanged"
+
+        conn.execute(
+            """
+            UPDATE entries
+            SET source_type = ?,
+                entry_date = ?,
+                title = ?,
+                content = ?,
+                content_hash = ?,
+                word_count = ?,
+                entry_year_month = ?,
+                pronoun_i_ratio = ?,
+                hedge_density = ?,
+                temporal_focus = ?,
+                entry_tags_json = ?,
+                entry_links_json = ?
+            WHERE id = ?
+            """,
+            (
+                source_type,
+                entry_date,
+                title,
+                content,
+                content_hash,
+                word_count,
+                entry_year_month,
+                pronoun_i_ratio,
+                hedge_density,
+                temporal_focus,
+                tags_json,
+                links_json,
+                entry_id,
+            ),
+        )
+        conn.execute(
+            "DELETE FROM embeddings WHERE target_type = 'entry' AND target_id = ?",
+            (entry_id,),
+        )
+        if active_chunk_hashes:
+            placeholders = ",".join("?" for _ in active_chunk_hashes)
+            conn.execute(
+                f"DELETE FROM processed_chunks WHERE entry_id = ? AND chunk_hash NOT IN ({placeholders})",
+                (entry_id, *active_chunk_hashes),
+            )
+        else:
+            conn.execute(
+                "DELETE FROM processed_chunks WHERE entry_id = ?",
+                (entry_id,),
+            )
+        if quote_verifier is not None:
+            hl_rows = conn.execute(
+                "SELECT id, quote FROM highlights WHERE entry_id = ?",
+                (entry_id,),
+            ).fetchall()
+            deleted_hl_ids = [
+                int(hl["id"])
+                for hl in hl_rows
+                if not quote_verifier(str(hl["quote"]), content)
+            ]
+            if deleted_hl_ids:
+                placeholders = ",".join("?" for _ in deleted_hl_ids)
+                conn.execute(
+                    f"DELETE FROM embeddings WHERE target_type = 'highlight' AND target_id IN ({placeholders})",
+                    deleted_hl_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM highlights WHERE id IN ({placeholders})",
+                    deleted_hl_ids,
+                )
+        return entry_id, "updated"
 
 
 def update_entry_telemetry(

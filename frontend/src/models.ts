@@ -72,6 +72,8 @@ export interface EntryItem {
   pronoun_i_ratio: number | null;
   hedge_density: number | null;
   temporal_focus: TemporalFocus | null;
+  entry_tags?: string[];
+  entry_links?: string[];
   summary: EntrySummary;
   highlights: HighlightItem[];
 }
@@ -242,7 +244,7 @@ export interface OpenLoopsResponse {
   items: OpenLoopItem[];
 }
 
-export type AppView = 'home' | 'feed' | 'archive' | 'insights' | 'ask';
+export type AppView = 'home' | 'feed' | 'archive' | 'insights' | 'ask' | 'setup';
 export type HighlightCategory = 'insight' | 'pattern' | 'goal' | 'funny' | 'book_idea';
 export type FeedCategoryFilter = 'all' | HighlightCategory;
 export type FeedbackAction = 'like' | 'unlike' | 'skip' | 'seen';
@@ -652,4 +654,127 @@ export interface ChatModelsResponse {
     requires_bedrock_embed: boolean;
   };
   dossier_context_available: boolean;
+}
+
+export type RoutingSourceType = 'journal' | 'therapy' | 'book' | 'reflection' | 'skip';
+export type PipelineStage = 'ingest' | 'preprocess' | 'embed' | 'profile';
+export type PipelineState = 'idle' | 'running' | 'completed' | 'cancelled' | 'failed';
+
+export interface SetupCounts {
+  entries: number;
+  highlights: number;
+  embeddings: number;
+  has_dossier: boolean;
+}
+
+export interface SetupStorageStatus {
+  vault_writable: boolean;
+  free_disk_gb: number;
+  low_disk_warning: boolean;
+}
+
+export interface SetupProvidersStatus {
+  llm_provider: string;
+  llm_model: string;
+  embed_provider: string;
+  embed_model: string;
+  preprocess_workers: number;
+  ollama_base_url: string;
+  openai_compat_base_url: string;
+  openai_api_key_set: boolean;
+  is_external_cloud_api: boolean;
+  aws_region: string;
+  aws_credentials_set: boolean;
+}
+
+export interface SetupPipelineProgress {
+  completed: number;
+  total: number;
+  percent: number;
+  eta_seconds: number | null;
+  ok: number;
+  content_filtered: number;
+  error: number;
+}
+
+export interface SetupPipelineSnapshot {
+  state: PipelineState;
+  current_stage: PipelineStage | null;
+  stages_requested: PipelineStage[];
+  stages_completed: PipelineStage[];
+  progress: SetupPipelineProgress;
+  message: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  error: string | null;
+}
+
+export interface SetupStatusResponse {
+  needs_setup: boolean;
+  counts: SetupCounts;
+  storage: SetupStorageStatus;
+  providers: SetupProvidersStatus;
+  pipeline: SetupPipelineSnapshot;
+}
+
+export interface SetupDiscoveredFolder {
+  rel_path: string;
+  is_standard: boolean;
+  status: 'ready' | 'empty' | 'missing';
+  file_counts: {
+    pdf: number;
+    docx: number;
+    md: number;
+  };
+  total_files: number;
+  inferred_source_type: RoutingSourceType;
+  effective_source_type: RoutingSourceType;
+  override_active: boolean;
+  reason: string;
+}
+
+export interface SetupScanResponse {
+  raw_dir: string;
+  default_unmatched: RoutingSourceType;
+  summary: {
+    ready_folders: number;
+    empty_folders: number;
+    missing_folders: number;
+    skipped_folders: number;
+    total_active_files: number;
+  };
+  folders: SetupDiscoveredFolder[];
+}
+
+export interface ProviderProbeResult {
+  provider: string;
+  model: string;
+  ok: boolean;
+  detail: string;
+  hint: string | null;
+}
+
+export interface SetupProviderTestResponse {
+  llm: ProviderProbeResult;
+  embed: ProviderProbeResult;
+}
+
+export interface SetupEstimateResponse {
+  files_scanned: number;
+  entries_parsed: number;
+  entries_new_or_updated: number;
+  entries_unchanged: number;
+  total_words: number;
+  chunks_total: number;
+  chunks_cached: number;
+  chunks_to_process: number;
+  estimated_input_tokens: number;
+  estimated_minutes: number;
+  by_source: Record<string, { files: number; entries: number; words: number }>;
+  warnings: string[];
+}
+
+export interface SetupPipelineStatusResponse {
+  pipeline: SetupPipelineSnapshot;
+  counts: SetupCounts;
 }

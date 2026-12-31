@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import './App.css';
 import {
   getEntities,
@@ -10,6 +11,8 @@ import {
   getMeta,
   getPsychology,
   getRandomEntry,
+  getSetupPipelineStatus,
+  getSetupStatus,
   getTimeline,
   keepHighlight,
   muteHighlight,
@@ -21,6 +24,7 @@ import FeedView from './components/FeedView';
 import HomeView from './components/HomeView';
 import InsightsView from './components/InsightsView';
 import JaiAppBar from './components/JaiAppBar';
+import SetupWizardView from './components/SetupWizardView';
 import type {
   AppView,
   DatePreset,
@@ -32,6 +36,7 @@ import type {
   FeedCategoryFilter,
   MetaResponse,
   PsychologyResponse,
+  SetupStatusResponse,
   SourceType,
   TimelineBucket,
 } from './models';
@@ -95,6 +100,8 @@ function App() {
   });
 
   const [selectedEntry, setSelectedEntry] = useState<EntryItem | null>(null);
+  const [setupStatus, setSetupStatus] = useState<SetupStatusResponse | null>(null);
+  const prevPipelineStateRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (activeView === 'ask') {
@@ -110,8 +117,7 @@ function App() {
     return () => window.clearTimeout(handle);
   }, [searchInput]);
 
-  // Load /api/meta once
-  useEffect(() => {
+  const refreshMeta = useCallback(() => {
     getMeta()
       .then((res) => {
         setMeta(res);
@@ -122,6 +128,55 @@ function App() {
         setApiError(msg);
       });
   }, []);
+
+  // Load /api/meta and /api/setup/status once on mount
+  useEffect(() => {
+    refreshMeta();
+    getSetupStatus()
+      .then((st) => {
+        setSetupStatus(st);
+        prevPipelineStateRef.current = st.pipeline.state;
+        if (st.needs_setup) {
+          setActiveView('setup');
+        }
+      })
+      .catch(() => {
+        // Older backend without /api/setup/status stays on Home.
+      });
+  }, [refreshMeta]);
+
+  // Poll pipeline progress when running outside the Setup tab
+  useEffect(() => {
+    if (!setupStatus || setupStatus.pipeline.state !== 'running' || activeView === 'setup') {
+      return;
+    }
+    const id = window.setInterval(() => {
+      getSetupPipelineStatus()
+        .then((res) => {
+          setSetupStatus((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  needs_setup: res.counts.entries === 0,
+                  counts: res.counts,
+                  pipeline: res.pipeline,
+                }
+              : prev,
+          );
+        })
+        .catch(() => {});
+    }, 1500);
+    return () => window.clearInterval(id);
+  }, [setupStatus, activeView]);
+
+  // Refresh app metadata when pipeline transitions to completed
+  useEffect(() => {
+    const currentState = setupStatus?.pipeline.state ?? null;
+    if (prevPipelineStateRef.current === 'running' && currentState === 'completed') {
+      refreshMeta();
+    }
+    prevPipelineStateRef.current = currentState;
+  }, [setupStatus?.pipeline.state, refreshMeta]);
 
   const { start: startMonth, stop: stopMonth } = useMemo(
     () => computeDateRange(datePreset, meta?.max_date),
@@ -438,6 +493,40 @@ function App() {
         onRandomEntry={handleRandomEntry}
       />
 
+      {setupStatus?.pipeline.state === 'running' && activeView !== 'setup' && (
+        <Box
+          sx={{
+            bgcolor: TOKENS.accentPrimarySoft,
+            borderBottom: `1px solid ${TOKENS.borderHairline}`,
+            px: { xs: 2, md: 3 },
+            py: 0.75,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1.5,
+            fontSize: '0.82rem',
+            color: TOKENS.accentNavy,
+          }}
+        >
+          <span>
+            Pipeline running: <strong>{setupStatus.pipeline.current_stage ?? 'starting'}</strong> (
+            {setupStatus.pipeline.progress.completed}/{setupStatus.pipeline.progress.total}
+            {setupStatus.pipeline.progress.eta_seconds !== null
+              ? ` · ETA ${Math.round(setupStatus.pipeline.progress.eta_seconds)}s`
+              : ''}
+            )
+          </span>
+          <Button
+            size="small"
+            variant="text"
+            onClick={() => setActiveView('setup')}
+            sx={{ py: 0, px: 0.75, fontSize: '0.8rem', fontWeight: 600 }}
+          >
+            View Progress
+          </Button>
+        </Box>
+      )}
+
       <Box
         component="main"
         sx={{
@@ -538,6 +627,17 @@ function App() {
               onOpenEntryId={handleOpenEntryId}
             />
           </Box>
+        )}
+
+        {activeView === 'setup' && (
+          <SetupWizardView
+            setupStatus={setupStatus}
+            onStatusUpdated={setSetupStatus}
+            onOpenVault={() => {
+              refreshMeta();
+              setActiveView('home');
+            }}
+          />
         )}
       </Box>
 

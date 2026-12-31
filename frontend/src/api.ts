@@ -21,12 +21,20 @@ import type {
   PsychologyResponse,
   RecurringLoopsResponse,
   ResurfacedHighlightsResponse,
+  RoutingSourceType,
+  SetupEstimateResponse,
+  SetupPipelineStatusResponse,
+  SetupProviderTestResponse,
+  SetupScanResponse,
+  SetupStatusResponse,
   SourceType,
   TimelineBucket,
+  PipelineStage,
 } from './models';
 
+const envApiBase = import.meta.env.VITE_API_BASE_URL;
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8005'
+  envApiBase !== undefined ? envApiBase : import.meta.env.PROD ? '' : 'http://127.0.0.1:8005'
 ).replace(/\/+$/, '');
 
 function buildQuery(params: Record<string, string | number | boolean | null | undefined>): string {
@@ -263,5 +271,58 @@ export function postChat(payload: ChatRequest): Promise<ChatResponse> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+  });
+}
+
+export function getSetupStatus(): Promise<SetupStatusResponse> {
+  return fetchJson<SetupStatusResponse>('/api/setup/status');
+}
+
+export function getSetupScan(): Promise<SetupScanResponse> {
+  return fetchJson<SetupScanResponse>('/api/setup/scan');
+}
+
+export function saveSetupConfig(payload: {
+  default_unmatched: RoutingSourceType;
+  folder_overrides: Record<string, RoutingSourceType | 'auto'>;
+}): Promise<SetupScanResponse> {
+  return fetchJson<SetupScanResponse>('/api/setup/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function testSetupProvider(): Promise<SetupProviderTestResponse> {
+  return fetchJson<SetupProviderTestResponse>('/api/setup/test-provider', {
+    method: 'POST',
+  });
+}
+
+export function getSetupEstimate(): Promise<SetupEstimateResponse> {
+  return fetchJson<SetupEstimateResponse>('/api/setup/estimate', {
+    method: 'POST',
+  });
+}
+
+export function startSetupPipeline(payload: {
+  stages: PipelineStage[];
+  max_workers: number;
+  force_profile?: boolean;
+}): Promise<SetupPipelineStatusResponse> {
+  return fetchJson<SetupPipelineStatusResponse>('/api/setup/pipeline/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getSetupPipelineStatus(): Promise<SetupPipelineStatusResponse> {
+  return fetchJson<SetupPipelineStatusResponse>('/api/setup/pipeline/status');
+}
+
+export function cancelSetupPipeline(): Promise<{ status: string }> {
+  return fetchJson<{ status: string }>('/api/setup/pipeline/cancel', {
+    method: 'POST',
   });
 }

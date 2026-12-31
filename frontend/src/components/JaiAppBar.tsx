@@ -554,6 +554,31 @@ export default function JaiAppBar({
                 onChange={(e) => onDiscountSarcasmChange(e.target.checked)}
               />
             </Stack>
+            <Box sx={{ borderTop: `1px solid ${TOKENS.borderHairline}`, my: 1.5 }} />
+            <Button
+              fullWidth
+              size="small"
+              variant="outlined"
+              endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />}
+              onClick={() => {
+                setSettingsAnchor(null);
+                onViewChange('setup');
+              }}
+              sx={{
+                justifyContent: 'space-between',
+                borderRadius: '10px',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                color: TOKENS.textPrimary,
+                borderColor: TOKENS.borderHairline,
+                '&:hover': {
+                  bgcolor: TOKENS.subtleBg,
+                  borderColor: TOKENS.accentPrimary,
+                },
+              }}
+            >
+              Setup &amp; Import…
+            </Button>
           </Popover>
         </Box>
       </Box>

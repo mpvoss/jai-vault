@@ -8,7 +8,7 @@ import re
 import sqlite3
 import threading
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -19,6 +19,7 @@ import numpy as np
 
 from src.config import get_settings
 from src.db import get_connection, init_db
+from src.ingest import derive_folder_context
 
 logger = logging.getLogger(__name__)
 
@@ -323,7 +324,7 @@ def _load_missing_targets(
         ]
     else:
         sql = """
-            SELECT e.id, e.title, e.content
+            SELECT e.id, e.title, e.content, e.source_file, e.entry_tags_json
             FROM entries e
             WHERE NOT EXISTS (
                   SELECT 1 FROM embeddings emb
@@ -334,17 +335,20 @@ def _load_missing_targets(
             ORDER BY e.id ASC
         """
         rows = conn.execute(sql, (model_name,)).fetchall()
-        items = [
-            (
-                int(r["id"]),
-                (
-                    f"{r['title']}\n{strip_template_prefixes(str(r['content']))}"
-                    if r["title"]
-                    else strip_template_prefixes(str(r["content"]))
-                )[:8000],
-            )
-            for r in rows
-        ]
+        items = []
+        for r in rows:
+            header_lines: list[str] = []
+            folder_ctx = derive_folder_context(str(r["source_file"]))
+            if folder_ctx:
+                header_lines.append(f"Folder: {folder_ctx}")
+            entry_tags = _parse_json_list(r["entry_tags_json"])
+            if entry_tags:
+                header_lines.append(f"Tags: {', '.join(entry_tags[:12])}")
+            if r["title"]:
+                header_lines.append(str(r["title"]))
+            body = strip_template_prefixes(str(r["content"]))
+            full = f"{'\n'.join(header_lines)}\n{body}" if header_lines else body
+            items.append((int(r["id"]), full[:8000]))
 
     if limit is not None:
         return items[:limit]
@@ -366,6 +370,8 @@ def backfill_embeddings(
     limit: int | None = None,
     batch_size: int = _BATCH_SIZE,
     client: httpx.Client | None = None,
+    progress_callback: Callable[[int, int], None] | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> dict[str, int]:
     targets: list[EmbedTarget] = (
         ["entry", "highlight"] if target == "all" else [target]
@@ -405,13 +411,27 @@ def backfill_embeddings(
         else (httpx.Client(timeout=60.0) if provider != "bedrock" else None)
     )
     try:
+        target_batches: list[tuple[EmbedTarget, list[tuple[int, str]]]] = []
+        total_all = 0
         for ttype in targets:
             if remaining is not None and remaining <= 0:
                 break
             missing = _load_missing_targets(conn, ttype, stored_model_name, limit=remaining)
-            total_missing = len(missing)
-            if total_missing == 0:
+            if not missing:
                 continue
+            target_batches.append((ttype, missing))
+            total_all += len(missing)
+            if remaining is not None:
+                remaining -= len(missing)
+
+        completed_all = 0
+        if progress_callback is not None:
+            progress_callback(0, total_all)
+
+        for ttype, missing in target_batches:
+            if cancel_event is not None and cancel_event.is_set():
+                break
+            total_missing = len(missing)
             logger.info(
                 "Backfilling %d %s embeddings (provider=%s, model=%s, workers=%d, min_interval=%.2fs)",
                 total_missing,
@@ -422,6 +442,8 @@ def backfill_embeddings(
                 resolved_interval,
             )
             for start in range(0, total_missing, batch_size):
+                if cancel_event is not None and cancel_event.is_set():
+                    break
                 batch = missing[start : start + batch_size]
                 batch_ids = [item[0] for item in batch]
                 batch_texts = [item[1] for item in batch]
@@ -475,6 +497,9 @@ def backfill_embeddings(
                             (ttype, tid, stored_model_name, blob, dims),
                         )
                         counts[ttype] += 1
+                        completed_all += 1
+                if progress_callback is not None:
+                    progress_callback(completed_all, total_all)
                 if counts[ttype] % 512 == 0 or counts[ttype] == total_missing:
                     logger.info(
                         "Progress %s: %d / %d",
@@ -482,8 +507,6 @@ def backfill_embeddings(
                         counts[ttype],
                         total_missing,
                     )
-            if remaining is not None:
-                remaining -= counts[ttype]
     finally:
         if owns_client and http_client is not None:
             http_client.close()

@@ -226,6 +226,8 @@ export default function EntryReaderDrawer({
               {entry.hedge_density !== null && (
                 <MetaPill>hedge {(entry.hedge_density * 100).toFixed(1)}%</MetaPill>
               )}
+              {entry.entry_tags &&
+                entry.entry_tags.map((tag) => <MetaPill key={`etag-${tag}`}>#{tag}</MetaPill>)}
             </Stack>
           </Box>
 
